@@ -1,0 +1,88 @@
+/* LMO first-party aggregate website activity. No cookies, IDs, or storage. */
+(() => {
+  'use strict';
+  if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+  const origin = 'https://local-music-organizer-site.pages.dev';
+  if (location.origin !== origin || navigator.webdriver) return;
+  const pages = new Set(['/', '/missing-music-files', '/duplicate-songs-music-app', '/compare-audio-recordings', '/same-recording-different-names', '/support', '/privacy', '/open-source', '/why-i-built-shuffle-builder', '/listings']);
+  function pagePath(path) { const p = path.replace(/\.html$/, '').replace(/\/$/, '') || '/'; return p === '/index' ? '/' : p; }
+  const page = pagePath(location.pathname);
+  if (!pages.has(page)) return;
+  let source = 'Direct / unknown';
+  try { const r = new URL(document.referrer); if (r.protocol === 'https:' || r.protocol === 'http:') source = r.origin === origin ? 'Internal: ' + (pages.has(pagePath(r.pathname)) ? pagePath(r.pathname) : '/') : r.hostname.toLowerCase(); } catch (_) {}
+  let sent = 0;
+  const once = new Set();
+  function emit(kind, target = '', single = false) {
+    const key = kind + ':' + target;
+    if (sent >= 40 || (single && once.has(key))) return;
+    if (single) once.add(key);
+    sent++;
+    const body = JSON.stringify({ kind, page, source, target });
+    // No wait, redirect, or navigation interception. No cookies on the request.
+    try { fetch('/api/activity', { method: 'POST', body, keepalive: true, credentials: 'omit', headers: {'Content-Type':'application/json'}, cache: 'no-store' }).catch(() => {}); } catch (_) {}
+  }
+  emit('page_view', '', true);
+  function classify(url) {
+    if (url.protocol === 'mailto:') return ['contact', 'Email'];
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    const host = url.hostname.toLowerCase(), path = pagePath(url.pathname);
+    if (host === 'apps.apple.com' && /\/id6790746382(?:\/|$)/.test(url.pathname)) return ['app_store', 'Mac App Store'];
+    if (['youtube.com','www.youtube.com','youtu.be','www.youtube-nocookie.com'].includes(host)) return ['video', 'YouTube'];
+    if (url.origin !== origin) return ['external', host];
+    if (/\/LocalMusicOrganizer_UserGuide\.pdf$/i.test(url.pathname)) return ['guide', /^#page=\d{1,3}$/.test(url.hash) ? 'User Guide ' + url.hash : 'User Guide'];
+    if (/^\/screenshots\/[a-z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(url.pathname)) return ['screenshot', url.pathname];
+    if (/^\/go-[1-6]$/.test(path)) return ['resource', path];
+    if (pages.has(path) && path !== page) return ['internal', path];
+    if (pages.has(path) && /^#[a-z0-9-]{1,70}$/i.test(url.hash)) return ['section', url.hash];
+    return null;
+  }
+  function clicked(e) {
+    if (!e.isTrusted || (e.type === 'auxclick' && e.button !== 1) || (e.type === 'click' && e.button !== 0)) return;
+    const element = e.target instanceof Element ? e.target : null;
+    if (e.type === 'click' && element) {
+      const button = element.closest('button.shot-button, button[data-shot-file]');
+      if (button) {
+        const file = button.dataset.shotFile || button.querySelector('img')?.src;
+        if (file) {
+          try {
+            const name = new URL(file, origin).pathname.split('/').pop();
+            if (/^[a-z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(name)) emit('screenshot', '/screenshots/' + name);
+          } catch (_) {}
+        }
+        return;
+      }
+    }
+    const a = element?.closest('a[href]');
+    if (!a) return;
+    try { const result = classify(new URL(a.href, origin)); if (result) emit(...result); } catch (_) {}
+  }
+  document.addEventListener('click', clicked, true);
+  document.addEventListener('auxclick', clicked, true);
+  let pending = false;
+  function scroll() {
+    if (pending || document.visibilityState !== 'visible') return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      const height = document.documentElement.scrollHeight;
+      if (height <= innerHeight + 20 || scrollY <= 0) return;
+      const depth = (scrollY + innerHeight) / height;
+      if (depth >= .5) emit('scroll50', '', true);
+      if (depth >= .9) emit('scroll90', '', true);
+    });
+  }
+  window.addEventListener('scroll', scroll, {passive: true});
+  let remaining = 30000, start = 0, timer;
+  function visibility() {
+    clearTimeout(timer);
+    if (start) remaining -= performance.now() - start;
+    start = 0;
+    if (remaining <= 0) { emit('engaged30', '', true); return; }
+    if (document.visibilityState === 'visible') {
+      start = performance.now();
+      timer = setTimeout(() => { remaining = 0; start = 0; emit('engaged30', '', true); }, remaining);
+    }
+  }
+  document.addEventListener('visibilitychange', visibility);
+  visibility();
+})();
