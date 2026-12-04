@@ -18,21 +18,15 @@
     ["7-library-duplicates.jpg", "Library Duplicates — record groups, preferred keeper disk and playlist usage"],
     ["7.1-library-duplicates.jpg", "Library Duplicates — KEEP/REMOVE records, guided merge and file actions"],
     ["7.2-library-duplicates.jpg", "Library Duplicates — Batch Consolidate keeper review and confirmation"],
-    ["8-health-check.jpg", "Health Check — scopes and read-only scan options"],
-    ["8.1-health-check.jpg", "Health Check — real missing-file results and repair/review actions"],
-    ["8.2-health-check.jpg", "Health Check — orphan physical file actions, including import and Trash"],
-    ["8.3-health-check.jpg", "Health Check — choose one or more destination playlists for orphan import"],
-    ["8.4-health-check.jpg", "Health Check — explicit new Music.app record import confirmation"],
-    ["8.5-health-check.jpg", "Health Check — orphan physical file Trash confirmation and live-path safety check"],
-    ["8.6-health-check.jpg", "Health Check — Album / Track-Disc options, missing-record and folder-relink actions"],
+    ["8-health-check.jpg", "Health Check — independent Track / Disc consistency checks"],
+    ["8.1-health-check.jpg", "Health Check — explicit Track / Disc numbering cleanup"],
     ["9-artwork-check.jpg", "Artwork Check — missing-cover workflow"],
     ["10-repair-convert-format.jpg", "Repair / Convert — source and output options"],
     ["11-repair-convert-format.jpg", "Repair / Convert — profiles, normalization and original handling"],
     ["12-repair-convert-format.jpg", "Repair / Convert — queue and conversion status"],
-    ["12.1-repair-convert-gain.jpg", "Audio Gain — file and album sources"],
-    ["12.2-repair-convert-gain.jpg", "Audio Gain — automatic and manual modes"],
-    ["12.3-repair-convert-gain.jpg", "Audio Gain — measured track results"],
-    ["12.4-repair-convert-gain.jpg", "Audio Gain — verification and confirmation"],
+    ["12.1-repair-convert-gain.jpg", "Audio Gain — measured results and four calculation modes"],
+    ["12.2-repair-convert-gain.jpg", "Audio Gain — explicit original-file replacement confirmation"],
+    ["12.3-repair-convert-gain.jpg", "Audio Gain — verified batch results"],
     ["13-playlist-compare.jpg", "Playlist Compare — compare two playlists"],
     ["14-track-usage.jpg", "Track Usage — where a track is used"],
     ["15-file-maintenance.jpg", "File Maintenance — current toolbar and scan controls"],
@@ -50,8 +44,7 @@
     ["20.0.2.-audio-inspector-compare-waveform.jpg", "Audio Inspector — Waveforms: full-track A/B signal levels and relative power"],
     ["20.1-audio-inspector-dr.jpg", "Audio Inspector — Album DR"],
     ["21-file-search-result.jpg", "File Search — physical file results"],
-    ["22-Audio-Authenticity-Analyzer.jpg", "Audio Inspector — Audio Authenticity Analyzer results"],
-    ["23-Audio-Authenticity-Analyzer-Playlist.jpg", "Audio Inspector — Audio Authenticity Analyzer playlist/library mode"],
+    ["22-Audio-Authenticity-Analyzer.jpg", "Audio Authenticity Analyzer — results with mini-spectra"],
     ["24-live-spectrum-options.jpg", "ORIGINAL — Spectrum Appearance and waveform controls"],
     ["24.1-live-spectrum-options.jpg", "ORIGINAL — Spectrum Colors customization"],
     ["25-live-spectrum.jpg", "ORIGINAL — live spectrum and full-track waveform"],
@@ -74,7 +67,8 @@
 
   const revision = "20261123duplicates";
   const updatedShots = new Set(["17-quality-duplicates.jpg", "24-live-spectrum-options.jpg", "24.1-live-spectrum-options.jpg", "25-live-spectrum.jpg"]);
-  const assetSuffix = file => `?v=${updatedShots.has(file) ? "20261127r061" : revision}`;
+  const release298Shots = new Set(["8-health-check.jpg", "8.1-health-check.jpg", "12.1-repair-convert-gain.jpg", "12.2-repair-convert-gain.jpg", "12.3-repair-convert-gain.jpg", "22-Audio-Authenticity-Analyzer.jpg"]);
+  const assetSuffix = file => `?v=${release298Shots.has(file) ? "20261204r298" : updatedShots.has(file) ? "20261127r061" : revision}`;
   const previewSource = file => `screenshots/thumbs/${file}${assetSuffix(file)}`;
   const gallery = document.getElementById("gallery");
   const modal = document.getElementById("modal");
