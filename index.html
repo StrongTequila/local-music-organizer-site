@@ -19,7 +19,7 @@
 <meta content="https://local-music-organizer-site.pages.dev/icon.png?v=20261010c" property="og:image">
 <meta content="summary_large_image" name="twitter:card">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Local Music Organizer","applicationCategory":"MultimediaApplication","operatingSystem":"macOS 14 or later","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Free download with a 3-day limited trial; independent local players remain free"},{"@type":"Offer","price":"29.99","priceCurrency":"USD","description":"One-time Full Version purchase; regional prices and taxes are set by Apple"}],"author":{"@type":"Person","name":"Sergey Belenky"},"url":"https://local-music-organizer-site.pages.dev/","downloadUrl":"https://apps.apple.com/us/app/local-music-organizer/id6790746382","image":"https://local-music-organizer-site.pages.dev/icon.png"}</script>
-<meta content="2026-12-04-health-check-298" name="site-revision">
+<meta content="2026-12-04-site-audit-298" name="site-revision">
 <style id="lmo-demo-styles">
 /* Optional video: deliberately does not contact YouTube until the visitor presses Play. */
 .lmo-demo-section{padding-top:22px;padding-bottom:58px}
@@ -151,7 +151,7 @@
 <div class="fact">
 <strong>Music.app and standalone files</strong>Library tools plus direct file workflows.</div>
 <div class="fact">
-<strong>Private by design</strong>No accounts, audio/library uploads or cross-site tracking.</div>
+<strong>Private by design</strong>The app has no accounts, audio/library uploads or tracking.</div>
 <div class="fact">
 <strong>Built for large libraries</strong>Persistent indexing and paged results keep large collections practical.</div>
 <div class="fact">
@@ -192,7 +192,7 @@
 <div class="grid">
 <article class="card"><div class="icon">⌕</div><h3>I cannot find a file</h3><p><strong>Health Check</strong> finds Music.app records whose local files are missing, inaccessible or suspicious. <strong>File Search</strong> searches the physical music folders on disk and can reveal the exact file in Finder. If the music was moved to another drive, reconnect and authorize that drive first. Use Health Check to relink an existing record rather than importing another copy; the original playlist references can then remain intact. <a href="#health-workflows">See the recovery options.</a></p></article>
 <article class="card"><div class="icon">½</div><h3>I imported only part of an album</h3><p><strong>Health Check &gt; Check Album Completeness</strong> uses Music.app Track / Disc totals to show missing numbered positions without guessing titles or querying the Internet. If you want this checked after future imports, enable the optional <strong>Notify about incomplete newly added albums</strong> setting in Setup. It is off by default and is independent of Automatic Library Index. The separate Track / Disc Number / Total consistency checks catch missing or contradictory values even when your album names are nonstandard. They do not guess the correct totals.</p></article>
-<article class="card"><div class="icon">◎</div><h3>I think I have duplicates</h3><p><strong>Playlist Duplicates</strong> finds repeated entries in one playlist. <strong>Library Duplicates</strong> consolidates eligible matching files while preserving playlist positions. <a href="#library-duplicates-guide">Review the keeper and batch workflow.</a> <strong>Quality Duplicates</strong> finds recordings with different names or formats by metadata and optional acoustic fingerprints. Use <a class="screenshot-link" data-screenshot="quality-duplicates-find-both-finder.jpg" href="screenshots/quality-duplicates-find-both-finder.jpg?v=20261123duplicates" title="Open full-size screenshot"><strong>Find Both</strong></a> to reveal files and <a class="screenshot-link" data-screenshot="17.1-quality-duplicates.jpg" href="screenshots/17.1-quality-duplicates.jpg?v=20261123duplicates" title="Open full-size screenshot"><strong>A/B Compare...</strong></a> to listen; Manual A/B Compare also accepts two local files. Cleanup is separate. <a href="#quality-duplicates-guide">Explore the complete workflow.</a></p></article>
+<article class="card"><div class="icon">◎</div><h3>I think I have duplicates</h3><p><strong>Playlist Duplicates</strong> finds repeated entries in one playlist. <strong>Library Duplicates</strong> consolidates eligible matching Music.app records while preserving playlist positions; physical-file removal is separate and optional. <a href="#library-duplicates-guide">Review the keeper and batch workflow.</a> <strong>Quality Duplicates</strong> finds recordings with different names or formats by metadata and optional acoustic fingerprints. Use <a class="screenshot-link" data-screenshot="quality-duplicates-find-both-finder.jpg" href="screenshots/quality-duplicates-find-both-finder.jpg?v=20261123duplicates" title="Open full-size screenshot"><strong>Find Both</strong></a> to reveal files and <a class="screenshot-link" data-screenshot="17.1-quality-duplicates.jpg" href="screenshots/17.1-quality-duplicates.jpg?v=20261123duplicates" title="Open full-size screenshot"><strong>A/B Compare...</strong></a> to listen; Manual A/B Compare also accepts two local files. Cleanup is separate. <a href="#quality-duplicates-guide">Explore the complete workflow.</a></p></article>
 <article class="card"><div class="icon">≡</div><h3>Where is this track used?</h3><p><strong>Track Usage</strong> and <strong>Library Map</strong> show which playlists contain a track and where repeated recordings occur. <strong>Playlist Compare</strong> shows what two playlists share and what is unique to each. Before removing a duplicate, check which playlists depend on that record. Use Playlist Compare when combining playlists or checking whether a new playlist contains tracks missing from the original.</p></article>
 <article class="card"><div class="icon">✎</div><h3>My metadata is a mess</h3><p><strong>File Maintenance</strong> checks naming, permissions, Finder metadata and hidden audio tags. Correct supported Music.app fields and filenames after review, or selectively remove supported physical encoder, downloader or promotional tags without changing the audio stream. Music.app may retain previously imported Copyright or encoder information. <strong>Undo Last Change</strong> applies to supported Music.app edits, not to successfully completed embedded-tag removal. <a href="#file-maintenance">See File Maintenance in action.</a></p></article>
 <article class="card"><div class="icon">↻</div><h3>Music.app shows old file information</h3><p>Run <strong>Library Dashboard</strong> in Deep mode. If Music.app still has outdated technical information for a local track, the <a class="screenshot-link" data-screenshot="3.3-library-dashboard-result.jpg" href="screenshots/3.3-library-dashboard-result.jpg?v=20261123duplicates" title="Open full-size screenshot"><strong>Music.app info outdated</strong></a> card isolates those files. <strong>Refresh Music.app Info</strong> asks Music.app to reread the actual audio file without rewriting it. This is useful after replacing a file with a better copy at the same path or changing its encoding. Verify the refreshed technical values before deciding whether any further repair is needed.</p></article>
@@ -233,7 +233,7 @@
 <div>
 <span class="badge">Setup: access, indexes and storage</span>
 <h3>Three views: file permissions, automatic indexing and stored databases.</h3>
-<p>Choose authorized music folders and optional notifications, then review Library Index preferences. The new <a class="screenshot-link" data-screenshot="1.1-settings.jpg" href="screenshots/1.1-settings.jpg?v=20261123duplicates" title="Open full-size screenshot"><strong>Stored Databases</strong></a> view lets you inspect the local cache location and selectively clear the saved Music.app/general index, the Music.app audio fingerprint cache or independently scanned Finder folder fingerprints. <strong>Notify about incomplete newly added albums</strong> remains optional and off by default.</p>
+<p>Choose authorized music folders and optional notifications, then review Library Index preferences. The new <a class="screenshot-link" data-screenshot="1.1-settings.jpg" href="screenshots/1.1-settings.jpg?v=20261204audit" title="Open full-size screenshot"><strong>Stored Databases</strong></a> view lets you inspect the local cache location and selectively clear the saved Music.app/general index, the Music.app audio fingerprint cache or independently scanned Finder folder fingerprints. <strong>Notify about incomplete newly added albums</strong> remains optional and off by default.</p>
 </div>
 <div class="media-tabs" role="tablist" aria-label="Setup views">
 <button class="media-tab active" type="button" role="tab" aria-selected="true" data-shot-file="1-settings.jpg" data-shot-title="Setup — folders, saved access and notification controls" data-shot-description="Primary and additional folder permissions, File Search inclusion, offline-warning behavior, logging and the beginning of Notifications. Forget removes only LMO's saved permission/bookmark; it does not delete files or Music.app records.">Folders &amp; access</button>
@@ -1165,9 +1165,6 @@
 </a>
 </div>
 <div class="resource-logo-link">
-<a href="https://nicklaunches.com/products/local-music-organizer/" rel="noopener" target="_blank"><img alt="Local Music Organizer on Nick Launches" height="56" src="https://nicklaunches.com/badges/featured-dark.png" width="244"/></a>
-</div>
-<div class="resource-logo-link">
 <a href="https://www.scrolllaunch.com/products/local-music-organizer?ref=badge" rel="noopener" target="_blank">
 <img alt="Featured on ScrollLaunch" height="48" loading="lazy" src="https://www.scrolllaunch.com/api/badge/local-music-organizer" width="220"/>
 </a>
@@ -1224,7 +1221,7 @@
 </a>
 </div>
 </div>
-<p class="lmo-listings-note">Some remotely hosted badges can change appearance or become unavailable at the listing provider. <a href="/listings">See the full listings page</a>.</p>
+<p class="lmo-listings-note">Some remotely hosted badges can change appearance or become unavailable at the listing provider. The listings shown here are the current collection.</p>
 </div>
 </section>
 </main>
@@ -1254,7 +1251,7 @@
 </div>
 <button aria-label="Next screenshot" class="modal-nav modal-next" id="modalNext" type="button">›</button>
 </div>
-<script src="site.js?v=20261204r298">
+<script src="site.js?v=20261204audit">
 </script>
 <script id="lmo-demo-player-script">
 (function () {

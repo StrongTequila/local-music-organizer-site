@@ -68,7 +68,7 @@
   const revision = "20261123duplicates";
   const updatedShots = new Set(["17-quality-duplicates.jpg", "24-live-spectrum-options.jpg", "24.1-live-spectrum-options.jpg", "25-live-spectrum.jpg"]);
   const release298Shots = new Set(["8-health-check.jpg", "8.1-health-check.jpg", "12.1-repair-convert-gain.jpg", "12.2-repair-convert-gain.jpg", "12.3-repair-convert-gain.jpg", "22-Audio-Authenticity-Analyzer.jpg"]);
-  const assetSuffix = file => `?v=${release298Shots.has(file) ? "20261204r298" : updatedShots.has(file) ? "20261127r061" : revision}`;
+  const assetSuffix = file => `?v=${file === "1.1-settings.jpg" ? "20261204audit" : release298Shots.has(file) ? "20261204r298" : updatedShots.has(file) ? "20261127r061" : revision}`;
   const previewSource = file => `screenshots/thumbs/${file}${assetSuffix(file)}`;
   const gallery = document.getElementById("gallery");
   const modal = document.getElementById("modal");
@@ -254,7 +254,18 @@
 
   document.addEventListener("keydown", event => {
     if (!modal?.classList.contains("open")) return;
-    if (event.key === "Escape") closeModal();
+    if (event.key === "Escape") { event.preventDefault(); closeModal(); return; }
+    if (event.key === "Tab") {
+      const controls = Array.from(modal.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+        .filter(element => element.getClientRects().length > 0);
+      if (controls.length) {
+        const first = controls[0], last = controls[controls.length - 1];
+        if (!modal.contains(document.activeElement) || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+          event.preventDefault(); (event.shiftKey ? last : first).focus();
+        }
+      }
+      return;
+    }
     if (!standaloneReference && event.key === "ArrowLeft") showImage(currentIndex - 1);
     if (!standaloneReference && event.key === "ArrowRight") showImage(currentIndex + 1);
   });
