@@ -10,7 +10,7 @@
 <link href="https://local-music-organizer-site.pages.dev/" rel="canonical">
 <link href="favicon.ico?v=20261010c" rel="icon">
 <link href="apple-touch-icon.png?v=20261010c" rel="apple-touch-icon">
-<link href="manifest.webmanifest?v=20261010c" rel="manifest">
+<link href="manifest.webmanifest?v=20261205" rel="manifest">
 <link href="style.css?v=20261127links" rel="stylesheet">
 <meta content="Local Music Organizer for Mac" property="og:title">
 <meta content="Independent Mac tools for large local Music.app libraries: acoustic duplicates, two-file A/B inspection, full-track waveforms, Audio Gain and safe local file maintenance." property="og:description">
@@ -149,7 +149,7 @@
 <img alt="Local Music Organizer application icon" src="icon.png?v=20261010c">
 <div class="facts">
 <div class="fact">
-<strong>Music.app and standalone files</strong>Library tools plus direct file workflows.</div>
+<strong>Music.app and standalone files</strong>For local, DRM-free audio; Apple Music subscription downloads and streaming are not supported.</div>
 <div class="fact">
 <strong>Private by design</strong>The app has no accounts, audio/library uploads or tracking.</div>
 <div class="fact">
@@ -542,9 +542,9 @@
 <article class="card"><div class="icon">2</div><h3>Relink a moved folder</h3><p><a href="LocalMusicOrganizer_UserGuide.pdf#page=33" title="Read the relevant User Guide section"><strong>Relink This Folder...</strong></a> maps the old saved parent folder to a replacement folder and previews exact relative-path matches. Successful rows keep the existing Music.app records; LMO does not move the physical files.</p></article>
 <article class="card"><div class="icon">3</div><h3>Remove a truly missing record</h3><p><strong>Remove Missing Record...</strong> requires a verified missing file and the exact Music.app Persistent ID; offline storage or uncertain access is not enough. After confirmation and live verification it removes the Music.app record, not a physical audio file, and synchronizes LMO's caches/index so the removed record does not return as stale state.</p></article>
 <article class="card"><div class="icon">4</div><h3>Orphan physical file</h3><p>An orphan is a readable physical file whose exact path is not represented by the saved Music.app library. If it is genuinely new, the explicit import workflow verifies the live exact path before creating or reusing a Music.app record. If it is actually the replacement location for a Missing record, relink that existing record instead.</p></article>
-<article class="card"><div class="icon">5</div><h3>Album completeness</h3><p><a class="screenshot-link" data-screenshot="8-health-check.jpg" href="screenshots/8-health-check.jpg?v=20261204r298" title="Open full-size screenshot"><strong>Check Album Completeness (Track / Disc totals)</strong></a> is read-only. It uses live Music.app numbering metadata to report missing numbered positions, missing discs or conflicting totals. It does not query the Internet or guess missing track titles.</p></article>
-<article class="card"><div class="icon">6</div><h3>Track / Disc numbering cleanup</h3><p><a class="screenshot-link" data-screenshot="8-health-check.jpg" href="screenshots/8-health-check.jpg?v=20261204r298" title="Open full-size screenshot"><strong>Find Track / Disc Numbering</strong></a> is a separate optional discovery scan. Only the explicit cleanup action can clear Track Number, Track Count, Disc Number and Disc Count, and protected Music.app metadata is verified around the write. <a href="LocalMusicOrganizer_UserGuide.pdf#page=40">Read the detailed cleanup rules.</a></p></article>
-<article class="card"><div class="icon">7</div><h3>Track / Disc Number / Total consistency</h3><p><a class="screenshot-link" data-screenshot="8-health-check.jpg" href="screenshots/8-health-check.jpg?v=20261204r298" title="Open full-size screenshot"><strong>Independent numbering checks</strong></a> are read-only. Track Number / Total and Disc Number / Total checks flag a missing number, missing total, negative value or number greater than its declared total. Both values unset (zero) is normal. Album titles and grouping are not used; a plausible but incorrect total still requires album-level review. The checks never change metadata.</p></article>
+<article class="card"><div class="icon">5</div><h3>Album completeness</h3><p><a class="screenshot-link" data-screenshot="8-health-check.jpg" href="screenshots/8-health-check.jpg?v=20261205health" title="Open full-size screenshot"><strong>Check Album Completeness (Track / Disc totals)</strong></a> is read-only. It uses live Music.app numbering metadata to report missing numbered positions, missing discs or conflicting totals. It does not query the Internet or guess missing track titles.</p></article>
+<article class="card"><div class="icon">6</div><h3>Track / Disc numbering cleanup</h3><p><a class="screenshot-link" data-screenshot="8-health-check.jpg" href="screenshots/8-health-check.jpg?v=20261205health" title="Open full-size screenshot"><strong>Find Track / Disc Numbering</strong></a> is a separate optional discovery scan. Only the explicit cleanup action can clear Track Number, Track Count, Disc Number and Disc Count, and protected Music.app metadata is verified around the write. <a href="LocalMusicOrganizer_UserGuide.pdf#page=40">Read the detailed cleanup rules.</a></p></article>
+<article class="card"><div class="icon">7</div><h3>Track / Disc Number / Total consistency</h3><p><a class="screenshot-link" data-screenshot="8-health-check.jpg" href="screenshots/8-health-check.jpg?v=20261205health" title="Open full-size screenshot"><strong>Independent numbering checks</strong></a> are read-only. Track Number / Total and Disc Number / Total checks flag a missing number, missing total, negative value or number greater than its declared total. Both values unset (zero) is normal. Album titles and grouping are not used; a plausible but incorrect total still requires album-level review. The checks never change metadata.</p></article>
 </div>
 <div class="media-showcase" data-media-showcase aria-label="Health Check workflows">
 <div class="media-showcase-head">
@@ -554,15 +554,15 @@
 <p>For missing-file relinking, orphan import and Trash safeguards, see <a href="LocalMusicOrganizer_UserGuide.pdf#page=33">Health Check in the illustrated User Guide</a> and <a href="missing-music-files">the recovery guide</a>. Switch views below. Every preview opens in the existing full-resolution modal with Previous / Next buttons, Left / Right keyboard navigation and Escape to close.</p>
 </div>
 <div class="media-tabs" role="tablist" aria-label="Health Check views">
-<button class="media-tab active" type="button" role="tab" aria-selected="true" data-shot-file="8-health-check.jpg" data-shot-title="Health Check — independent Track / Disc consistency checks" data-shot-description="Read-only options and results show missing declared totals, with the exact Music.app values and per-record review actions.">Checks and results</button>
+<button class="media-tab active" type="button" role="tab" aria-selected="true" data-shot-file="8-health-check.jpg" data-shot-title="Health Check — album completeness and numbering checks" data-shot-description="Read-only options include independent number/total checks. The example shows album completeness warnings and numbering discovery results; cleanup requires a separate action.">Checks and results</button>
 <button class="media-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-shot-file="8.1-health-check.jpg" data-shot-title="Health Check — explicit Track / Disc numbering cleanup" data-shot-description="The confirmation lists the four targeted fields and metadata safeguards. Cleanup is optional; it clears numbering rather than guessing correct totals.">Cleanup confirmation</button>
 </div>
 </div>
-<a class="media-preview" data-showcase-preview href="screenshots/8-health-check.jpg?v=20261204r298">
-<img data-showcase-image src="screenshots/thumbs/8-health-check.jpg?v=20261204r298" alt="Health Check — independent Track / Disc consistency checks" loading="lazy" decoding="async">
+<a class="media-preview" data-showcase-preview href="screenshots/8-health-check.jpg?v=20261205health">
+<img data-showcase-image src="screenshots/thumbs/8-health-check.jpg?v=20261205health" alt="Health Check — album completeness and numbering checks" loading="lazy" decoding="async">
 <span class="zoom-hint" aria-hidden="true">Enlarge</span>
 </a>
-<div class="media-caption"><strong data-showcase-title>Health Check — independent Track / Disc consistency checks</strong><span data-showcase-description>Read-only options and results show missing declared totals, with the exact Music.app values and per-record review actions.</span></div>
+<div class="media-caption"><strong data-showcase-title>Health Check — album completeness and numbering checks</strong><span data-showcase-description>Read-only options include independent number/total checks. The example shows album completeness warnings and numbering discovery results; cleanup requires a separate action.</span></div>
 </div>
 </div>
 </section>
@@ -1035,7 +1035,7 @@
 <h2>Local and private.</h2>
 <ul class="list">
 <li>No advertising or cross-site tracking.</li>
-<li>The website may use privacy-first, cookie-free Cloudflare Web Analytics for aggregate visit statistics.</li>
+<li>The website uses separate, cookie-free aggregate visit and interaction statistics; the app contains no analytics.</li>
 <li>No user account or separate activation.</li>
 <li>No audio or library uploads.</li>
 <li>No internet required for analysis or conversion.</li>
@@ -1251,7 +1251,7 @@
 </div>
 <button aria-label="Next screenshot" class="modal-nav modal-next" id="modalNext" type="button">›</button>
 </div>
-<script src="site.js?v=20261204audit">
+<script src="site.js?v=20261205health">
 </script>
 <script id="lmo-demo-player-script">
 (function () {
