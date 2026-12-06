@@ -9,7 +9,7 @@
 ## What the app does
 
 - **Music library indexing and diagnostics:** Inspect Music.app tracks, playlists, file locations, metadata, artwork, missing files, and broken references using a private local index with resumable initial indexing, verified recovery and optional XML-assisted reading.
-- **Health Check:** Diagnose missing links and storage access, distinguish physical orphans from Music.app records, and independently check Track Number / Total and Disc Number / Total consistency without changing metadata.
+- **Health Check:** Choose individual checks by scope (2.9.10), verify web-address candidates against current Music.app metadata, and distinguish informational rows from issues. Diagnose missing links and storage access, distinguish physical orphans from Music.app records, and independently check Track Number / Total and Disc Number / Total consistency without changing metadata.
 - **Duplicate detection:** Find duplicate library records, repeated playlist entries, and different quality versions of the same recording.
 - **Two complementary A/B workflows:** Compare recordings in Quality Duplicates with loop/alignment/loudness matching, or use Audio Inspector Compare A/B for separate technical inspections and Waveforms for two unnormalized full-track waveforms with relative RMS signal-power measurement. Waveform Compare opens the Inspector directly from a duplicate group. Comparison modes do not edit source files.
 - **File search and maintenance:** Find audio on authorized local or external drives and review supported file and metadata maintenance tasks.

@@ -56,11 +56,11 @@
 <p>If the music is on an external drive, connect it and confirm that Finder can open the folder. Also check whether the folder was renamed or moved. A missing Music.app link does not necessarily mean the audio file is gone. External storage checks distinguish confirmed missing files from offline drives or uncertain access. LMO improves restoration of authorized folder access and rechecks file readability before treating a record as missing. Reconnect the drive, authorize its folder if needed and recheck; uncertain access blocks missing-record removal.</p>
 <ol class="list">
 <li>Open <strong>Library Dashboard</strong> in Local Music Organizer. Use <a class="screenshot-link" data-screenshot="2-library-dashboard.jpg" href="screenshots/2-library-dashboard.jpg?v=20261123duplicates" title="Open full-size screenshot"><strong>Build / Refresh Library Index</strong></a> if this is the first scan. After smaller changes in Music.app, <strong>Refresh Music Changes</strong> is usually sufficient.</li>
-<li>Open <strong>Health Check</strong>, select the appropriate scope and run <strong>Run Health Check</strong>. Look at the <strong>Missing file</strong> results. Use <strong>Recheck</strong> to verify an individual result against the current file and Music.app state.</li>
+<li>Open <strong>Health Check</strong>, select the appropriate scope, open <strong>Choose Health Checks</strong>, enable file availability checks and run <strong>Run Health Check</strong>. Look at the <strong>Missing file</strong> results. Use <strong>Recheck</strong> to verify an individual result against the current file and Music.app state.</li>
 <li>If the file may have moved, use <strong>File Search</strong> to look through local or external folders you have authorized. You can reveal a possible match in Finder before changing the library link.</li>
 </ol>
 <h2>Repair the existing Music.app link</h2>
-<p>For one track, <a href="LocalMusicOrganizer_UserGuide.pdf#page=33" title="Read the relevant User Guide section"><strong>Repair Local Link...</strong></a> lets you choose the replacement file for the existing Music.app record. For a folder that has moved, <strong>Relink This Folder...</strong> asks for the new folder, previews relative-path matches and relinks the matching records. Neither operation moves, renames or deletes the actual audio files. The relink is checked against the record's Music.app Persistent ID.</p>
+<p>For one track, <a href="LocalMusicOrganizer_UserGuide.pdf#page=39" title="Read the relevant User Guide section"><strong>Repair Local Link...</strong></a> lets you choose the replacement file for the existing Music.app record. For a folder that has moved, <strong>Relink This Folder...</strong> asks for the new folder, previews relative-path matches and relinks the matching records. Neither operation moves, renames or deletes the actual audio files. The relink is checked against the record's Music.app Persistent ID.</p>
 <h2>Missing files and orphan files are not the same</h2>
 <p><strong>Missing file</strong> means a Music.app record points to a local path that is unavailable. <strong>Orphan physical file</strong> means the file exists, but its exact path is not present in the saved Music.app library. An orphan is not necessarily damaged or unwanted. Compare the paths before deciding whether to relink an existing record or import anything new.</p>
 <section class="recover-video-section" id="recover-orphan-video" aria-labelledby="recover-orphan-video-heading">
@@ -68,12 +68,12 @@
 <p>When a track is removed from the Music.app library but its local MP3 or M4A file remains in your selected music folder, <strong>Health Check</strong> can identify it as an <strong>Orphan physical file</strong>. This is different from repairing a broken Music.app link: the old library record no longer exists.</p>
 <ol class="list">
 <li>After removing a library entry, choose <strong>Refresh Music Changes</strong> in LMO to update the saved Music.app index.</li>
-<li>Open <strong>Health Check → Entire Music.app Library</strong>, enable <strong>Find orphan physical files</strong>, and run the scan over your configured music folder.</li>
-<li>Review the candidate's path, then choose <a href="LocalMusicOrganizer_UserGuide.pdf#page=34" title="Read the relevant User Guide section"><strong>Import as New Music.app Record...</strong></a>. Select an existing Music.app playlist or enter a new playlist name.</li>
+<li>Open <strong>Health Check → Entire Music.app Library</strong>, open <strong>Choose Health Checks</strong>, enable <strong>Find orphan physical files</strong>, and run the scan over your configured music folder.</li>
+<li>Review the candidate's path, then choose <a href="LocalMusicOrganizer_UserGuide.pdf#page=40" title="Read the relevant User Guide section"><strong>Import as New Music.app Record...</strong></a>. Select an existing Music.app playlist or enter a new playlist name.</li>
 </ol>
 <div class="recover-video-frame" id="recover-video-frame">
 <button class="recover-video-button" id="recover-video-button" type="button" aria-label="Play missing-song recovery demonstration on YouTube">
-<img src="screenshots/8-health-check.jpg?v=20261205health" alt="Local Music Organizer Health Check — video preview" loading="lazy" decoding="async" width="1400" height="821">
+<img src="screenshots/8-health-check.jpg?v=20261206health" alt="Local Music Organizer Health Check — video preview" loading="lazy" decoding="async" width="1400" height="821">
 <span class="recover-video-play" aria-hidden="true">▶</span>
 <span class="recover-video-title">Watch the 1:44 missing-song recovery demonstration</span>
 </button>
@@ -83,8 +83,8 @@
 <p class="guide-note"><strong>Important:</strong> Importing as a new record does not restore the deleted record's original Persistent ID, Date Added or listening history. If Music.app still has a record with a missing file path, use the relink workflow above instead.</p>
 </section>
 <p><strong>Remove Missing Record...</strong> is a separate action that removes the selected Music.app library record after confirmation; it does not delete an audio file. Check where the track is used before choosing it. The <a href="support">Health Check documentation</a> and the <a href="LocalMusicOrganizer_UserGuide.pdf">illustrated user guide</a> describe the available actions in detail.</p>
-<img class="guide-screenshot" src="screenshots/8-health-check.jpg?v=20261205health" alt="Local Music Organizer Health Check showing read-only album completeness warnings and numbering checks" loading="lazy" width="1400">
-<p class="guide-caption">The current Health Check screen shows optional numbering checks and per-record review controls; the missing-file and orphan workflows are described above.</p>
+<img class="guide-screenshot" src="screenshots/8-health-check.jpg?v=20261206health" alt="Local Music Organizer Health Check showing read-only album completeness warnings and numbering checks" loading="lazy" width="1400">
+<p class="guide-caption">The current Health Check screen shows album completeness warnings and numbering results; use Choose Health Checks to select the diagnostic categories you need; the missing-file and orphan workflows are described above.</p>
 <div class="notice guide-note">These checks are for local audio files and Music.app library records, not cloud-only or streaming tracks. Back up your music library before making changes to its records or file locations.</div>
 <div class="actions">
 <a class="button" href="https://apps.apple.com/us/app/local-music-organizer/id6790746382?mt=12" rel="noopener" target="_blank">Local Music Organizer on the Mac App Store</a>
@@ -127,6 +127,6 @@
 </div>
 <button aria-label="Next screenshot" class="modal-nav modal-next" id="modalNext" type="button">›</button>
 </div>
-<script src="site.js?v=20261205health"></script>
+<script src="site.js?v=20261206health"></script>
 </body>
 </html>

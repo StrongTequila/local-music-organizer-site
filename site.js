@@ -18,8 +18,13 @@
     ["7-library-duplicates.jpg", "Library Duplicates — record groups, preferred keeper disk and playlist usage"],
     ["7.1-library-duplicates.jpg", "Library Duplicates — KEEP/REMOVE records, guided merge and file actions"],
     ["7.2-library-duplicates.jpg", "Library Duplicates — Batch Consolidate keeper review and confirmation"],
-    ["8-health-check.jpg", "Health Check — album completeness and numbering checks"],
-    ["8.1-health-check.jpg", "Health Check — explicit Track / Disc numbering cleanup"],
+    ["8-health-check.jpg", "Health Check — album completeness and numbering results"],
+    ["8.1-health-check.jpg", "Health Check — Choose Health Checks for the entire library"],
+    ["8.3-health-check.jpg", "Health Check — individual diagnostic options"],
+    ["8.6-health-check.jpg", "Health Check — selected playlist checks"],
+    ["8.5-health-check.jpg", "Health Check — physical folder checks"],
+    ["8.4-health-check.jpg", "Health Check — exact Artist — Album selection"],
+    ["8.2-health-check.jpg", "Health Check — explicit Track / Disc numbering cleanup"],
     ["9-artwork-check.jpg", "Artwork Check — missing-cover workflow"],
     ["10-repair-convert-format.jpg", "Repair / Convert — source and output options"],
     ["11-repair-convert-format.jpg", "Repair / Convert — profiles, normalization and original handling"],
@@ -68,7 +73,7 @@
   const revision = "20261123duplicates";
   const updatedShots = new Set(["17-quality-duplicates.jpg", "24-live-spectrum-options.jpg", "24.1-live-spectrum-options.jpg", "25-live-spectrum.jpg"]);
   const release298Shots = new Set(["8-health-check.jpg", "8.1-health-check.jpg", "12.1-repair-convert-gain.jpg", "12.2-repair-convert-gain.jpg", "12.3-repair-convert-gain.jpg", "22-Audio-Authenticity-Analyzer.jpg"]);
-  const assetSuffix = file => `?v=${file === "8-health-check.jpg" || file === "8.1-health-check.jpg" ? "20261205health" : file === "1.1-settings.jpg" ? "20261204audit" : release298Shots.has(file) ? "20261204r298" : updatedShots.has(file) ? "20261127r061" : revision}`;
+  const assetSuffix = file => `?v=${/^8(?:\.[1-6])?-health-check\.jpg$/.test(file) ? "20261206health" : file === "1.1-settings.jpg" ? "20261204audit" : release298Shots.has(file) ? "20261204r298" : updatedShots.has(file) ? "20261127r061" : revision}`;
   const previewSource = file => `screenshots/thumbs/${file}${assetSuffix(file)}`;
   const gallery = document.getElementById("gallery");
   const modal = document.getElementById("modal");
