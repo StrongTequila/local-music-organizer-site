@@ -65,6 +65,12 @@
     if (!e.isTrusted || (e.type === 'auxclick' && e.button !== 1) || (e.type === 'click' && e.button !== 0)) return;
     const element = e.target instanceof Element ? e.target : null;
     if (e.type === 'click' && element) {
+      // Embedded demos are explicit user actions, not automatic video loads.
+      // Reuse the existing video/YouTube aggregate event; never track playback.
+      if (element.closest('button.lmo-demo-trigger[data-youtube-id], button#recover-video-button, button#fingerprint-video-play')) {
+        emit('video', 'YouTube');
+        return;
+      }
       const button = element.closest('button.shot-button, button[data-shot-file]');
       if (button) {
         const file = button.dataset.shotFile || button.querySelector('img')?.src;
