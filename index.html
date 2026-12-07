@@ -97,6 +97,12 @@
   #audio-gain .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
+<style id="lmo-health-showcase-layout">
+/* Seven Health Check tabs need their own row, as in the Glass showcase. */
+#health-workflows .media-showcase-head{grid-template-columns:minmax(0,1fr);align-items:start;gap:16px}
+#health-workflows .media-showcase-head > div{min-width:0}
+#health-workflows .media-tabs{justify-content:flex-start}
+</style>
 </head>
 <body>
 <header class="top">
