@@ -2,7 +2,8 @@
 const origin = 'https://local-music-organizer-site.pages.dev';
 const pages = new Set(['/', '/missing-music-files', '/duplicate-songs-music-app', '/compare-audio-recordings', '/same-recording-different-names', '/support', '/privacy', '/open-source', '/why-i-built-shuffle-builder', '/listings']);
 const host = s => typeof s === 'string' && s.length <= 253 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/i.test(s);
-function validSource(s) { return s === 'Direct / unknown' || (typeof s === 'string' && s.startsWith('Internal: ') && pages.has(s.slice(10))) || host(s); }
+const campaigns = new Set(['gearspace','soundonsound','stereonet','macosaudio','macrumors','hydrogenaudio','macuser','arstechnica','lemmy','hifiguides','apfeltalk','audiosciencereview','vicontrol','musicradar','futuremusic','cdm','audioxpress','theaudiomagazine','hificafe','fazier','tinylaunch','launchscaler','alternativeto','macupdate','producthunt','builtbyindies','uneed','youtube','google','bing','newsletter']);
+function validSource(s) { return s === 'Direct / unknown' || (typeof s === 'string' && s.startsWith('UTM: ') && campaigns.has(s.slice(5))) || (typeof s === 'string' && s.startsWith('Internal: ') && pages.has(s.slice(10))) || host(s); }
 function validTarget(k, t) {
   if (typeof t !== 'string' || t.length > 253) return false;
   switch(k) {

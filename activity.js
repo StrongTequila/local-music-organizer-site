@@ -1,4 +1,4 @@
-/* LMO first-party aggregate website activity. No cookies, IDs, or storage. */
+/* LMO first-party aggregate website activity. No cookies or IDs. Tab-local source only; optional browser opt-out preference. */
 (() => {
   'use strict';
   if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
@@ -8,8 +8,33 @@
   function pagePath(path) { const p = path.replace(/\.html$/, '').replace(/\/$/, '') || '/'; return p === '/index' ? '/' : p; }
   const page = pagePath(location.pathname);
   if (!pages.has(page)) return;
-  let source = 'Direct / unknown';
-  try { const r = new URL(document.referrer); if (r.protocol === 'https:' || r.protocol === 'http:') source = r.origin === origin ? 'Internal: ' + (pages.has(pagePath(r.pathname)) ? pagePath(r.pathname) : '/') : r.hostname.toLowerCase(); } catch (_) {}
+  const params = new URLSearchParams(location.search);
+  const optKey = 'lmo.activity.disabled';
+  const sourceKey = 'lmo.activity.source.v2';
+  // Browser-local opt-out, not a visitor ID. Do not record the toggle itself.
+  const mode = params.get('lmo_monitor');
+  if (mode === 'off' || mode === 'on') {
+    try { if (mode === 'off') localStorage.setItem(optKey, '1'); else localStorage.removeItem(optKey); } catch (_) {}
+    try { if (mode === 'off') sessionStorage.setItem(optKey, '1'); else sessionStorage.removeItem(optKey); sessionStorage.removeItem(sourceKey); } catch (_) {}
+    return;
+  }
+  try { if (localStorage.getItem(optKey) === '1') return; } catch (_) {}
+  try { if (sessionStorage.getItem(optKey) === '1') return; } catch (_) {}
+  const campaigns = new Set(['gearspace','soundonsound','stereonet','macosaudio','macrumors','hydrogenaudio','macuser','arstechnica','lemmy','hifiguides','apfeltalk','audiosciencereview','vicontrol','musicradar','futuremusic','cdm','audioxpress','theaudiomagazine','hificafe','fazier','tinylaunch','launchscaler','alternativeto','macupdate','producthunt','builtbyindies','uneed','youtube','google','bing','newsletter']);
+  const known = s => typeof s === 'string' && (s.startsWith('UTM: ') ? campaigns.has(s.slice(5)) : s.length <= 253 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/i.test(s));
+  let source = 'Direct / unknown', internal = false;
+  try { const r = new URL(document.referrer); if (r.protocol === 'https:' || r.protocol === 'http:') { internal = r.origin === origin; source = internal ? 'Internal: ' + (pages.has(pagePath(r.pathname)) ? pagePath(r.pathname) : '/') : r.hostname.toLowerCase(); } } catch (_) {}
+  const campaign = (params.get('utm_source') || '').trim().toLowerCase();
+  let reload = false;
+  try { reload = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch (_) {}
+  if (campaigns.has(campaign)) source = 'UTM: ' + campaign;
+  else if (internal || (source === 'Direct / unknown' && reload)) {
+    try { const saved = JSON.parse(sessionStorage.getItem(sourceKey) || 'null'); const age = Date.now() - (saved?.at || 0); if (saved && age >= 0 && age <= 1800000 && known(saved.source)) source = saved.source; } catch (_) {}
+  }
+  // Carry only a known source, for up to 30 minutes since the last qualifying page load.
+  // A new untagged direct entry does not inherit an older external campaign.
+  try { if (known(source)) sessionStorage.setItem(sourceKey, JSON.stringify({source, at: Date.now()})); else sessionStorage.removeItem(sourceKey); } catch (_) {}
+
   let sent = 0;
   const once = new Set();
   function emit(kind, target = '', single = false) {
