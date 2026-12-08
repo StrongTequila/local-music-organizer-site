@@ -1,7 +1,6 @@
 /* LMO first-party aggregate website activity. No cookies or IDs. Tab-local source only; optional browser opt-out preference. */
 (() => {
   'use strict';
-  if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
   const origin = 'https://local-music-organizer-site.pages.dev';
   if (location.origin !== origin || navigator.webdriver) return;
   const pages = new Set(['/', '/missing-music-files', '/duplicate-songs-music-app', '/compare-audio-recordings', '/same-recording-different-names', '/support', '/privacy', '/open-source', '/why-i-built-shuffle-builder', '/listings']);
@@ -11,15 +10,51 @@
   const params = new URLSearchParams(location.search);
   const optKey = 'lmo.activity.disabled';
   const sourceKey = 'lmo.activity.source.v2';
-  // Browser-local opt-out, not a visitor ID. Do not record the toggle itself.
-  const mode = params.get('lmo_monitor');
-  if (mode === 'off' || mode === 'on') {
-    try { if (mode === 'off') localStorage.setItem(optKey, '1'); else localStorage.removeItem(optKey); } catch (_) {}
-    try { if (mode === 'off') sessionStorage.setItem(optKey, '1'); else sessionStorage.removeItem(optKey); sessionStorage.removeItem(sourceKey); } catch (_) {}
-    return;
+  // Browser-local preference. The persistent setting is authoritative across tabs.
+  function privacySignal() { return navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1'; }
+  function preference() {
+    try { return { disabled: localStorage.getItem(optKey) === '1', persistent: true }; } catch (_) {}
+    try { return { disabled: sessionStorage.getItem(optKey) === '1', persistent: false }; } catch (_) {}
+    return { disabled: false, persistent: false, unavailable: true };
   }
-  try { if (localStorage.getItem(optKey) === '1') return; } catch (_) {}
-  try { if (sessionStorage.getItem(optKey) === '1') return; } catch (_) {}
+  function applyPreference(disabled) {
+    // Read back the value rather than claim success when a browser blocks writes.
+    try {
+      if (disabled) localStorage.setItem(optKey, '1'); else localStorage.removeItem(optKey);
+      if ((localStorage.getItem(optKey) === '1') === disabled) {
+        try { sessionStorage.removeItem(optKey); sessionStorage.removeItem(sourceKey); } catch (_) {}
+        return true;
+      }
+    } catch (_) {}
+    try {
+      if (disabled) sessionStorage.setItem(optKey, '1'); else sessionStorage.removeItem(optKey);
+      sessionStorage.removeItem(sourceKey);
+      return (sessionStorage.getItem(optKey) === '1') === disabled && !preference().persistent;
+    } catch (_) { return false; }
+  }
+  const mode = params.get('lmo_monitor');
+  const manage = page === '/privacy' && ['off', 'on', 'status'].includes(mode);
+  let saved = true;
+  if (manage && mode !== 'status') saved = applyPreference(mode === 'off');
+  function showStatus() {
+    const el = document.getElementById('lmo-activity-status');
+    if (!el) return;
+    const p = preference();
+    let message;
+    if (privacySignal()) message = 'Activity is excluded by your browser privacy signal (Do Not Track or Global Privacy Control). This signal takes priority over the saved preference.';
+    else if (p.disabled && p.persistent) message = 'Activity excluded in this browser. Your future visits will not be counted in Activity.';
+    else if (p.disabled) message = 'Activity excluded in this tab only. Browser storage is unavailable for a persistent preference.';
+    else if (p.unavailable) message = 'Browser storage is unavailable. A persistent exclusion cannot be confirmed.';
+    else message = 'Activity counting is enabled in this browser (subject to browser/network blocking).';
+    if (!saved) message = 'Could not save the requested preference. ' + message;
+    el.textContent = message;
+  }
+  if (page === '/privacy') {
+    showStatus();
+    window.addEventListener('storage', e => { if (e.key === optKey || e.key === null) showStatus(); });
+    window.addEventListener('pageshow', showStatus);
+  }
+  if (manage || privacySignal() || preference().disabled) return;
   const campaigns = new Set(['gearspace','soundonsound','stereonet','macosaudio','macrumors','hydrogenaudio','macuser','arstechnica','lemmy','hifiguides','apfeltalk','audiosciencereview','vicontrol','musicradar','futuremusic','cdm','audioxpress','theaudiomagazine','hificafe','fazier','tinylaunch','launchscaler','alternativeto','macupdate','producthunt','builtbyindies','uneed','youtube','google','bing','newsletter']);
   const known = s => typeof s === 'string' && (s.startsWith('UTM: ') ? campaigns.has(s.slice(5)) : s.length <= 253 && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/i.test(s));
   let source = 'Direct / unknown', internal = false;
@@ -38,6 +73,7 @@
   let sent = 0;
   const once = new Set();
   function emit(kind, target = '', single = false) {
+    if (privacySignal() || preference().disabled) return;
     const key = kind + ':' + target;
     if (sent >= 40 || (single && once.has(key))) return;
     if (single) once.add(key);
