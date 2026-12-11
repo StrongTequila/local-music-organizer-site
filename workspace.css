@@ -288,3 +288,51 @@ body.lmo-workspace{background:var(--studio-bg)!important}
  .lmo-workspace .lmo-toolbar-actions {display:contents}
  .lmo-workspace [id] {scroll-margin-top:80px}
 }
+
+/* Tone EQ: hardware-like native vertical faders. Media keeps its original colors. */
+body.lmo-workspace {
+ --tone-accent:#e3c687;--tone-accent-soft:#e9cf95;--tone-ink:#f1f0e9;
+ --tone-link:#e6c990;--tone-active:#3c3930;--tone-muted:#b8b9bf;
+ --ink:var(--tone-ink);--text:var(--tone-ink);--muted:var(--tone-muted);
+ --accent:var(--tone-accent);--line:var(--studio-border);--panel:var(--studio-surface);
+}
+.lmo-workspace .lmo-display-line,.lmo-workspace .lmo-hero-price {color:var(--tone-accent)}
+.lmo-workspace .lmo-overview-subtitle,.lmo-workspace .lmo-toolbar-path strong {color:var(--tone-ink)}
+.lmo-workspace .badge,.lmo-workspace .lmo-overview-tools-title>span,.lmo-workspace .lmo-workflow-symbol,.lmo-workspace .lmo-workflow-list>a>span:last-child,.lmo-workspace .grid .card .icon,.lmo-workspace .lmo-brightness-label output {color:var(--tone-accent-soft)}
+.lmo-workspace .button:not(.secondary),.lmo-workspace .lmo-toolbar-download,.lmo-workspace .lmo-demo-play {background:var(--tone-accent);color:#131519}
+.lmo-workspace .lmo-nav-items a[aria-current="page"]{background:var(--tone-active);box-shadow:inset 3px 0 var(--tone-accent)}
+.lmo-workspace .media-tab.active,.lmo-workspace .lmo-gallery-controls button[aria-pressed="true"]{background:var(--tone-active);border-color:var(--tone-accent);color:var(--tone-accent-soft)}
+.lmo-workspace .lmo-preview-tabs button.active{border-color:var(--tone-accent);color:var(--tone-accent-soft)}
+.lmo-workspace .lmo-preview-bar>a,.lmo-workspace .lmo-sidebar-foot a,.lmo-workspace .lmo-overview-tools-title>a,.lmo-workspace .lmo-overview-description>summary,.lmo-workspace .lmo-workflow-list>a:hover strong,.lmo-workspace main p a:not(.button),.lmo-workspace main li a:not(.button),.lmo-workspace .footer a {color:var(--tone-link)}
+.lmo-workspace .lmo-knob{color:var(--tone-accent-soft)}
+.lmo-tone-eq{display:grid;grid-template-columns:65px auto;gap:7px;align-items:stretch;padding-left:9px;border-left:1px solid #64636a;flex:none}
+.lmo-tone-presets{display:grid;grid-template-columns:1fr;gap:2px;align-content:center}
+.lmo-tone-presets button{border:1px solid #53545a;border-radius:2px;background:#24262b;color:#e6e6e7;font:500 10px/1.05 "IBM Plex Sans",sans-serif;padding:3px 5px;cursor:pointer;min-height:18px;text-align:left}
+.lmo-tone-presets button[aria-pressed="true"]{background:var(--tone-active);border-color:var(--tone-accent);color:var(--tone-accent-soft)}
+.lmo-tone-presets button[aria-pressed="true"]::before{content:"• ";color:var(--tone-accent)}
+.lmo-tone-presets #lmo-tone-reset{font-size:9px;color:#c7c8cb;text-align:center}
+.lmo-tone-faders{display:grid;grid-template-columns:repeat(3,28px);gap:4px;align-items:center}
+.lmo-tone-fader{display:flex;align-items:center;flex-direction:column;gap:3px;color:#d6d7dc;font:600 9px/1.05 "IBM Plex Sans",sans-serif;letter-spacing:.025em}
+.lmo-tone-fader output{font:500 10px/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;color:var(--tone-accent-soft)}
+.lmo-tone-fader input{appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;direction:rtl;width:24px;height:53px;margin:0;touch-action:none;cursor:ns-resize;background:repeating-linear-gradient(to bottom,transparent 0 6px,#666970 6px 7px,transparent 7px 9px);border:0;border-radius:2px;accent-color:var(--tone-accent)}
+.lmo-tone-fader input::-webkit-slider-runnable-track{width:4px;height:100%;background:#0c0d10;border:1px solid #555860;border-radius:2px}
+.lmo-tone-fader input::-moz-range-track{width:4px;height:100%;background:#0c0d10;border:1px solid #555860;border-radius:2px}
+.lmo-tone-fader input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:9px;margin-left:-8px;border:1px solid #a4a7ae;border-radius:2px;background:linear-gradient(#a6a8ac,#5b5e64 45%,#d5d6d9 50%,#55575d 55%,#85888d);box-shadow:0 1px 2px #000b}
+.lmo-tone-fader input::-moz-range-thumb{width:18px;height:9px;border:1px solid #a4a7ae;border-radius:2px;background:linear-gradient(#a6a8ac,#5b5e64 45%,#d5d6d9 50%,#55575d 55%,#85888d);box-shadow:0 1px 2px #000b}
+.lmo-tone-fader input:focus-visible{outline:2px solid var(--tone-accent);outline-offset:2px}
+#lmo-mobile-brightness-slot{max-height:42dvh;overflow-y:auto}
+#lmo-mobile-brightness-slot .lmo-tone-eq{border-left:0;border-top:1px solid var(--studio-border);padding:10px 0 5px;margin-top:8px;grid-template-columns:1fr 1fr;gap:14px}
+#lmo-mobile-brightness-slot .lmo-tone-presets button{min-height:32px;font-size:12px}
+#lmo-mobile-brightness-slot .lmo-tone-presets #lmo-tone-reset{font-size:11px}
+#lmo-mobile-brightness-slot .lmo-tone-faders{grid-template-columns:repeat(3,minmax(0,1fr))}
+#lmo-mobile-brightness-slot .lmo-tone-fader input{height:104px;width:30px}
+#lmo-mobile-brightness-slot .lmo-tone-fader{font-size:11px}
+#lmo-mobile-brightness-slot .lmo-tone-fader output{font-size:12px}
+@media(min-width:1201px) and (max-width:1500px){
+ .lmo-workspace-toolbar{padding-inline:18px;gap:8px}
+ .lmo-toolbar-actions{gap:8px}
+ .lmo-vu-meter{width:80px}
+ .lmo-instrument{gap:6px;padding:4px 6px}
+ .lmo-instrument .lmo-brightness-label{display:none}
+ .lmo-toolbar-guide{display:none}
+}

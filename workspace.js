@@ -106,16 +106,63 @@
       [[12,13,17],[26,27,32],[56,59,67]],
       [[45,47,52],[56,58,64],[96,99,109]]
     ];
-    const mix=(a,b,t)=>"rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")+")";
-    const setLevel=(v,save=true)=>{
-      level=Math.round(Math.max(0,Math.min(100,v)));
-      const t=level/50, names=["--studio-bg","--studio-surface","--studio-sidebar","--studio-border"];
-      palette.forEach((p,i)=>body.style.setProperty(names[i],t<=1?mix(p[0],p[1],t):mix(p[1],p[2],t-1)));
+    const toneKey="lmo-site-tone-v1";
+    const presets={
+      original:{h:205,s:17,l:78,temp:0,ink:[235,238,241],paper:[201,211,219]},
+      classic:{h:42,s:60,l:71,temp:0,ink:[241,240,233],paper:[255,220,154]},
+      glass:{h:211,s:70,l:78,temp:-1,ink:[228,239,250],paper:[178,224,247]}
+    };
+    const tone={preset:"classic",low:0,mid:0,high:0};
+    const bound=v=>Math.max(-100,Math.min(100,Math.round(v/5)*5));
+    try{
+      const saved=JSON.parse(localStorage.getItem(toneKey)||"null");
+      if(saved&&Object.prototype.hasOwnProperty.call(presets,saved.preset)){
+        tone.preset=saved.preset;
+        for(const k of ["low","mid","high"])if(typeof saved[k]==="number"&&Number.isFinite(saved[k]))tone[k]=bound(saved[k]);
+      }
+    }catch(_){}
+    const eq=document.getElementById("lmo-tone-eq");
+    const faders=["low","mid","high"].map(k=>({k,input:document.getElementById("lmo-tone-"+k),output:document.getElementById("lmo-tone-"+k+"-value")}));
+    const color=(h,s,l)=>"hsl("+h+" "+s+"% "+l+"%)";
+    const rgb=a=>"rgb("+a.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(",")+")";
+    const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+    function applyTone(){
+      const p=presets[tone.preset],t=level/50;
+      const low=tone.low/100,mid=tone.mid/100,high=tone.high/100;
+      const warm=low*12+p.temp*5;
+      const names=["--studio-bg","--studio-surface","--studio-sidebar","--studio-border"];
+      palette.forEach((stops,i)=>{
+        const base=t<=1?lerp(stops[0],stops[1],t):lerp(stops[1],stops[2],t-1);
+        body.style.setProperty(names[i],rgb([base[0]+warm,base[1]+warm*.15,base[2]-warm]));
+      });
+      const hue=(p.h+mid*100+360)%360;
+      body.style.setProperty("--tone-accent",color(hue,p.s,tone.mid===0?p.l:Math.max(76,p.l)));
+      body.style.setProperty("--tone-accent-soft",color(hue,Math.max(12,p.s*.75),Math.max(80,p.l+8)));
+      body.style.setProperty("--tone-ink",rgb(lerp(p.ink,high<0?[205,229,255]:[255,225,190],Math.abs(high))));
+      body.style.setProperty("--tone-link",color((hue+high*24+360)%360,Math.max(22,p.s*.8),Math.max(80,p.l+9)));
+      body.style.setProperty("--tone-active",color(hue,Math.min(34,p.s*.48),26));
+      body.style.setProperty("--tone-muted",rgb(lerp([184,185,191],high<0?[181,202,226]:[220,194,167],Math.abs(high)*.65)));
       if(instrument){
         const n=level/100;
-        instrument.style.setProperty("--meter-paper",mix([153,125,79],[255,220,154],n));
-        instrument.style.setProperty("--meter-glow","rgba(255,176,64,"+(0.03+n*.42).toFixed(3)+")");
+        const paper=lerp(p.paper,mid<0?[246,167,141]:[162,231,196],Math.abs(mid)*.65);
+        instrument.style.setProperty("--meter-paper",rgb(lerp(paper.map(v=>v*.60),paper,n)));
+        instrument.style.setProperty("--meter-glow","hsl("+hue+" 80% 62% / "+(0.03+n*.42).toFixed(3)+")");
       }
+    }
+    function updateTone(save=true){
+      if(eq){
+        eq.querySelectorAll("[data-tone-preset]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tonePreset===tone.preset)));
+        faders.forEach(({k,input,output})=>{
+          if(input)input.value=String(tone[k]);
+          if(output)output.value=(tone[k]>0?"+":"")+tone[k];
+        });
+      }
+      applyTone();
+      if(save)try{localStorage.setItem(toneKey,JSON.stringify(tone));}catch(_){}
+    }
+    const setLevel=(v,save=true)=>{
+      level=Math.round(Math.max(0,Math.min(100,v)));
+      applyTone();
       knob.style.setProperty("--knob-angle",(level*2.7-135)+"deg");
       knob.setAttribute("aria-valuenow",String(level));
       knob.setAttribute("aria-valuetext",level+" percent");
@@ -150,12 +197,23 @@
       e.preventDefault();setLevel(v);
     });
     knob.addEventListener("wheel",e=>{if(document.activeElement!==knob)return;e.preventDefault();setLevel(level+(e.deltaY<0?5:-5));},{passive:false});
+    if(eq){
+      eq.querySelectorAll("[data-tone-preset]").forEach(button=>button.addEventListener("click",()=>{
+        tone.preset=button.dataset.tonePreset;tone.low=tone.mid=tone.high=0;updateTone();
+      }));
+      faders.forEach(({k,input})=>input?.addEventListener("input",()=>{tone[k]=bound(Number(input.value));updateTone();}));
+      document.getElementById("lmo-tone-reset")?.addEventListener("click",()=>{
+        tone.preset="classic";tone.low=tone.mid=tone.high=0;setLevel(50);updateTone();
+      });
+      updateTone(false);eq.hidden=false;
+    }
     setLevel(level,false);knobControl.hidden=false;
     if(instrument){
       instrument.hidden=false;
       const compact = window.matchMedia("(max-width: 620px), (max-width: 950px) and (pointer: coarse)");
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
       const mobileSlot = document.getElementById("lmo-mobile-brightness-slot");
+      const eqCompact=window.matchMedia("(max-width: 1200px)");
       const motion=()=>instrument.classList.toggle("lmo-vu-playing",!compact.matches && !document.hidden && !reduced.matches);
       const adaptInstrument=()=>{
         if (compact.matches && mobileSlot) {
@@ -167,11 +225,16 @@
           if (mobileSlot) mobileSlot.hidden=true;
           instrument.hidden=false;
         }
+        if(eq && mobileSlot){
+          if(compact.matches || eqCompact.matches){mobileSlot.appendChild(eq);mobileSlot.hidden=false;}
+          else instrument.appendChild(eq);
+        }
         motion();
       };
       document.addEventListener("visibilitychange",motion);
       reduced.addEventListener?.("change",motion);
       compact.addEventListener?.("change",adaptInstrument);
+      eqCompact.addEventListener?.("change",adaptInstrument);
       adaptInstrument();
     }
   }

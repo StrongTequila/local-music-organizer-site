@@ -103,7 +103,7 @@
 #health-workflows .media-showcase-head > div{min-width:0}
 #health-workflows .media-tabs{justify-content:flex-start}
 </style>
-<link rel="stylesheet" href="workspace.css?v=20261211mobile">
+<link rel="stylesheet" href="workspace.css?v=20261211tone">
 </head>
 <body class="lmo-workspace">
 <div class="lmo-workspace-shell"><aside class="lmo-workspace-sidebar" id="workspace-sidebar"><div class="lmo-sidebar-brand"><a class="brand" href="/">
@@ -133,7 +133,11 @@
 <div class="lmo-brightness-label"><span>BRIGHTNESS</span><output id="lmo-brightness-value" for="lmo-brightness-knob">50%</output></div>
 <div class="lmo-knob" id="lmo-brightness-knob" role="slider" tabindex="0" aria-label="Site brightness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent" title="Turn to adjust site brightness · double-click to reset">
 <svg class="lmo-knob-scale" viewBox="0 0 76 76" aria-hidden="true" fill="none" stroke="currentColor"><line x1="16.79" y1="59.21" x2="12.54" y2="63.46" stroke-width="1.7"/><line x1="7.57" y1="47.89" x2="3.76" y2="49.12" stroke-width="1.1"/><line x1="6.39" y1="32.99" x2="2.44" y2="32.37" stroke-width="1.1"/><line x1="12.11" y1="19.19" x2="8.88" y2="16.84" stroke-width="1.1"/><line x1="23.47" y1="9.49" x2="21.66" y2="5.92" stroke-width="1.1"/><line x1="38.0" y1="8.0" x2="38.0" y2="2.0" stroke-width="1.7"/><line x1="52.53" y1="9.49" x2="54.34" y2="5.92" stroke-width="1.1"/><line x1="63.89" y1="19.19" x2="67.12" y2="16.84" stroke-width="1.1"/><line x1="69.61" y1="32.99" x2="73.56" y2="32.37" stroke-width="1.1"/><line x1="68.43" y1="47.89" x2="72.24" y2="49.12" stroke-width="1.1"/><line x1="59.21" y1="59.21" x2="63.46" y2="63.46" stroke-width="1.7"/></svg><span class="lmo-knob-rotor" aria-hidden="true"><span class="lmo-knob-face"></span><span class="lmo-knob-needle"></span></span>
-</div></div></div><a class="lmo-toolbar-guide" href="LocalMusicOrganizer_UserGuide.pdf">User Guide</a><a class="lmo-toolbar-download" href="https://apps.apple.com/us/app/local-music-organizer/id6790746382?mt=12" target="_blank" rel="noopener">Mac App Store <span aria-hidden="true">↗</span></a></div></header><button id="workspace-backdrop" type="button" aria-label="Close navigation" hidden></button>
+</div></div><div class="lmo-tone-eq" id="lmo-tone-eq" hidden aria-label="Website tone controls"><div class="lmo-tone-presets" role="group" aria-label="Palette preset">
+<button type="button" data-tone-preset="original" aria-pressed="false">Original</button>
+<button type="button" data-tone-preset="classic" aria-pressed="true">Classic</button>
+<button type="button" data-tone-preset="glass" aria-pressed="false">Glass</button>
+<button type="button" id="lmo-tone-reset" title="Reset palette and brightness">Reset</button></div><div class="lmo-tone-faders" role="group" aria-label="Tone EQ"><label class="lmo-tone-fader"><span>LOW</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-low" aria-label="Background temperature" title="Background temperature"><output id="lmo-tone-low-value" for="lmo-tone-low">0</output></label><label class="lmo-tone-fader"><span>MID</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-mid" aria-label="Accent hue" title="Accent hue"><output id="lmo-tone-mid-value" for="lmo-tone-mid">0</output></label><label class="lmo-tone-fader"><span>HIGH</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-high" aria-label="Text and heading tint" title="Text and heading tint"><output id="lmo-tone-high-value" for="lmo-tone-high">0</output></label></div></div></div><a class="lmo-toolbar-guide" href="LocalMusicOrganizer_UserGuide.pdf">User Guide</a><a class="lmo-toolbar-download" href="https://apps.apple.com/us/app/local-music-organizer/id6790746382?mt=12" target="_blank" rel="noopener">Mac App Store <span aria-hidden="true">↗</span></a></div></header><button id="workspace-backdrop" type="button" aria-label="Close navigation" hidden></button>
 <main id="workspace-main"><section data-workspace-view="Overview" data-workspace-group="Explore" data-workspace-key="overview" id="overview" class="hero">
 <div class="wrap hero-grid">
 <div class="lmo-hero-copy">
@@ -1125,7 +1129,7 @@
 <div class="resource-logo-grid" aria-label="Independent software directories and communities featuring Local Music Organizer">
 <a class="resource-logo-link" href="go-4.html" rel="noopener noreferrer" target="_blank" title="Local Music Organizer listing on MacUpdate"><span class="resource-brand-lockup"><span class="resource-brand-symbol resource-brand-mu" aria-hidden="true">MU</span><span class="resource-brand-name">MacUpdate<small>Software listing</small></span></span></a>
 <a class="resource-logo-link" href="go-3.html" rel="noopener noreferrer" target="_blank" title="Local Music Organizer discussion on MacRumors"><span class="resource-brand-lockup"><span class="resource-brand-symbol resource-brand-mr" aria-hidden="true">MR</span><span class="resource-brand-name">MacRumors<small>Forum discussion</small></span></span></a>
-<a class="resource-logo-link" href="https://www.soundonsound.com/forum/viewtopic.php?t=97340" rel="noopener noreferrer" target="_blank" title="Local Music Organizer discussion on the Sound On Sound forum"><span class="resource-brand-lockup"><span class="resource-brand-symbol" aria-hidden="true" style="background:#303843;color:#f4dfae;font-size:13px">SOS</span><span class="resource-brand-name">Sound On Sound<small>Forum discussion</small></span></span></a>
+<a class="resource-logo-link" href="https://www.soundonsound.com/forum/viewtopic.php?t=97340" rel="noopener noreferrer" target="_blank" title="Local Music Organizer commercial announcement on the Sound On Sound forum"><span class="resource-brand-lockup"><span class="resource-brand-symbol" aria-hidden="true" style="background:#303843;color:#f4dfae;font-size:13px">SOS</span><span class="resource-brand-name">Sound On Sound<small>Commercial announcement</small></span></span></a>
 <a class="resource-logo-link" href="go-1.html" rel="noopener noreferrer" target="_blank" title="Local Music Organizer on Product Hunt"><span class="resource-brand-lockup"><span class="resource-brand-symbol resource-brand-ph" aria-hidden="true">P</span><span class="resource-brand-name">Product Hunt<small>Product launch</small></span></span></a>
 <a class="resource-logo-link" href="https://nativeshelf.com?ref=badge" rel="noopener noreferrer" target="_blank" title="Local Music Organizer on NativeShelf"><img alt="Listed on NativeShelf" decoding="async" height="54" loading="lazy" src="https://nativeshelf.com/badge/light.png?v=6" width="220"/></a>
 <a class="resource-logo-link" href="https://macappindex.com/apps/local-music-organizer?ref=badge" rel="noopener noreferrer" target="_blank" title="Local Music Organizer on Mac App Index"><img alt="Listed on Mac App Index" decoding="async" height="40" loading="lazy" src="https://macappindex.com/apps/local-music-organizer/badge.svg?theme=dark&amp;height=40" width="160"/></a>
@@ -1308,6 +1312,6 @@
   sync();
 }());
 </script>
-<script src="workspace.js?v=20261211mobile"></script>
+<script src="workspace.js?v=20261211tone"></script>
 </body>
 </html>
