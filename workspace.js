@@ -194,7 +194,7 @@
         digits.forEach((digit,i)=>{
           if(digit.dataset.value===value[i])return;
           digit.dataset.value=value[i];
-          digit.querySelectorAll(".lmo-nx-wire").forEach(wire=>wire.setAttribute("href","#lmo-nx-num-"+value[i]));
+          digit.querySelectorAll(".lmo-nx-wire").forEach(wire=>wire.setAttribute("href","#lmo-nx-coil-"+value[i]));
         });
         clock.setAttribute("aria-label","Local time "+value.slice(0,2)+":"+value.slice(2,4)+":"+value.slice(4));
       }
