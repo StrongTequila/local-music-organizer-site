@@ -7,11 +7,11 @@
   const label=document.getElementById("lmo-source-label");
   const status=document.getElementById("lmo-audio-status");
   const input=document.getElementById("lmo-audio-file");
-  const system=document.getElementById("lmo-source-system");
+  const deviceSelect=document.getElementById("lmo-input-device");
   const microphone=document.getElementById("lmo-source-input");
   const bank=instrument?.querySelector(".lmo-vu-bank");
   const needles=instrument?[...instrument.querySelectorAll(".lmo-vu-needle")]:[];
-  if(!instrument||!open||!stop||!dialog||!label||!status||!input||!system||!microphone||needles.length!==2)return;
+  if(!instrument||!open||!stop||!dialog||!label||!status||!input||!deviceSelect||!microphone||needles.length!==2)return;
   const AC=window.AudioContext||window.webkitAudioContext;
   const compact=matchMedia("(max-width:620px), (max-width:950px) and (pointer:coarse)");
   const reduced=matchMedia("(prefers-reduced-motion:reduce)");
@@ -22,7 +22,7 @@
     instrument.classList.toggle("lmo-vu-live",live||mode==="pending");
     instrument.classList.toggle("lmo-vu-playing",mode==="demo"&&!compact.matches&&!document.hidden&&!reduced.matches);
     stop.hidden=mode==="demo";
-    label.textContent=({demo:"DEMO",pending:"WAIT",system:"LIVE",input:"INPUT",file:"FILE"}[mode]||"DEMO");
+    label.textContent=({demo:"DEMO",pending:"WAIT",input:"INPUT",file:"FILE"}[mode]||"DEMO");
     bank?.setAttribute("aria-label",mode==="demo"?"Two simulated analogue VU meters. No audio access.":"Relative left and right audio signal meters. Not calibrated.");
   }
   function dispose(s){
@@ -98,32 +98,44 @@
     if(session?.analyzers)draw();
     else if(!session)updateControls("demo");
   }
-  async function capture(mode){
+  async function listInputs(){
+    if(!navigator.mediaDevices?.enumerateDevices)return;
+    try{
+      const devices=await navigator.mediaDevices.enumerateDevices();
+      const previous=deviceSelect.value;
+      deviceSelect.replaceChildren(new Option("Browser default",""));
+      let n=0;
+      for(const device of devices){
+        if(device.kind!=="audioinput"||!device.deviceId||device.deviceId==="default")continue;
+        deviceSelect.add(new Option(device.label||("Audio input "+(++n)),device.deviceId));
+      }
+      if(Array.from(deviceSelect.options).some(o=>o.value===previous))deviceSelect.value=previous;
+    }catch(_){}
+  }
+  async function capture(){
     let s;
     try{
-      s=begin(mode);
-      const devices=navigator.mediaDevices;
-      const stream=mode==="system"
-        ?await devices.getDisplayMedia({video:true,audio:{suppressLocalAudioPlayback:false},systemAudio:"include",windowAudio:"system",selfBrowserSurface:"exclude"})
-        :await devices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}},video:false});
+      s=begin("input");
+      const selected=deviceSelect.value;
+      const audio={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}};
+      if(selected)audio.deviceId={exact:selected};
+      const stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
       if(!current(s)){stream.getTracks().forEach(t=>t.stop());dispose(s);return;}
       s.stream=stream;
       const tracks=stream.getAudioTracks();
-      if(!tracks.length)throw Error("The browser returned no audio. Enable Share audio, or use another source.");
-      // Never create a video element, canvas or recorder from the screen stream.
-      // Keep its video track only for the browser's sharing-session lifetime.
+      if(!tracks.length||stream.getVideoTracks().length)throw Error("An audio-only input is required.");
       const node=s.context.createMediaStreamSource(new MediaStream(tracks));
       graph(s,node,false);
-      // A mono capture has one genuine channel; mirror it on both meters.
       if(tracks[0].getSettings().channelCount===1){
         s.analyzers[1]=s.analyzers[0];s.samples[1]=s.samples[0];
       }
-      stream.getTracks().forEach(t=>t.addEventListener("ended",()=>{if(current(s))disconnect("Sharing ended. No source is connected.");},{once:true}));
+      tracks.forEach(t=>t.addEventListener("ended",()=>{if(current(s))disconnect("Audio input ended. No source is connected.");},{once:true}));
       await s.context.resume();
       if(!current(s))return;
-      updateControls(mode);
-      setStatus(mode==="system"?"Live shared audio. Stop with the square button or the browser's sharing control.":"Live audio input. No playback or recording. Stop with the square button.");
-      refresh();dialog.close();
+      updateControls("input");
+      setStatus("Connected: "+(tracks[0].label||"Audio input")+". No playback or recording. Stop with the square button.");
+      listInputs();
+      refresh();if(dialog.open)dialog.close();
     }catch(e){if(s)fail(s,e);else setStatus(e.message);}
   }
   async function loadFile(file){
@@ -144,15 +156,15 @@
       if(current(s))refresh();
     }catch(e){if(s)fail(s,e);else setStatus(e.message);}
   }
-  system.disabled=!AC||!navigator.mediaDevices?.getDisplayMedia;
   microphone.disabled=!AC||!navigator.mediaDevices?.getUserMedia;
   document.getElementById("lmo-source-file").disabled=!AC;
-  open.addEventListener("click",()=>{if(typeof dialog.showModal==="function")dialog.showModal();});
+  open.addEventListener("click",()=>{if(typeof dialog.showModal==="function"){dialog.showModal();listInputs();}});
   document.getElementById("lmo-audio-close").addEventListener("click",()=>dialog.close());
-  system.addEventListener("click",()=>capture("system"));
-  microphone.addEventListener("click",()=>capture("input"));
+  microphone.addEventListener("click",capture);
   document.getElementById("lmo-source-demo").addEventListener("click",()=>{disconnect();dialog.close();});
   stop.addEventListener("click",()=>disconnect());
+  dialog.addEventListener("close",()=>{if(session&&!session.analyzers)disconnect("Connection cancelled.");});
+  navigator.mediaDevices?.addEventListener?.("devicechange",()=>{if(dialog.open)listInputs();});
   document.getElementById("lmo-source-file").addEventListener("click",()=>input.click());
   input.addEventListener("change",()=>{const file=input.files?.[0];input.value="";if(file)loadFile(file);});
   document.addEventListener("visibilitychange",refresh);
