@@ -22,7 +22,7 @@
     instrument.classList.toggle("lmo-vu-live",live||mode==="pending");
     instrument.classList.toggle("lmo-vu-playing",mode==="demo"&&!compact.matches&&!document.hidden&&!reduced.matches);
     stop.hidden=mode==="demo";
-    label.textContent="SOURCE · "+({demo:"DEMO",pending:"WAIT",system:"LIVE",input:"INPUT",file:"FILE"}[mode]||"DEMO");
+    label.textContent=({demo:"DEMO",pending:"WAIT",system:"LIVE",input:"INPUT",file:"FILE"}[mode]||"DEMO");
     bank?.setAttribute("aria-label",mode==="demo"?"Two simulated analogue VU meters. No audio access.":"Relative left and right audio signal meters. Not calibrated.");
   }
   function dispose(s){

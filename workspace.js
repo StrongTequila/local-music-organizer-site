@@ -96,7 +96,7 @@
   // and the uneven bottom of the screenshot columns. They never add height.
   const tubeSlots=[];
   const tubeCompact=window.matchMedia("(max-width: 620px), (max-width: 950px) and (pointer: coarse)");
-  function addTube(view,host,area,columns,name,gallery=false){
+  function addTube(view,host,area,columns,name,gallery=false,header=false){
     const template=document.getElementById("lmo-tube-pattern-"+name);
     if(!template)return;
     const lamp=template.content.firstElementChild.cloneNode(true);
@@ -110,7 +110,7 @@
     lamp.classList.add("lmo-gap-tube");lamp.hidden=true;
     host.classList.add("lmo-tube-gap-host");
     host.appendChild(lamp);
-    tubeSlots.push({view,host,area,columns,lamp,gallery});
+    tubeSlots.push({view,host,area,columns,lamp,gallery,header});
   }
   views.forEach((view,viewIndex)=>{
     Array.from(view.querySelectorAll(".split,.hero-grid,.lmo-demo-layout")).forEach((grid,gridIndex)=>{
@@ -118,6 +118,19 @@
       if(columns.length!==2)return;
       addTube(view,grid,grid,columns,(viewIndex+gridIndex)%2===0?"power":"triode");
     });
+    // Full-width introductions often have short text on the left and
+    // substantial unused space to its right. Inspect actual text bounds.
+    const wrap=view.querySelector(":scope > .wrap");
+    if(wrap&&!wrap.matches(".split,.hero-grid,.lmo-demo-layout")){
+      const intro=[];
+      for(const child of Array.from(wrap.children)){
+        if(child.matches("h1,h2,.badge,p.section-lead"))intro.push(child);
+        else break;
+      }
+      if(intro.some(e=>e.matches("h1,h2"))&&intro.some(e=>e.matches("p.section-lead"))){
+        addTube(view,wrap,wrap,intro,viewIndex%2===0?"power":"triode",false,true);
+      }
+    }
   });
   // Keep the lamp outside the multicolumn container so it cannot alter the
   // browser's column balancing, gallery pagination or modal image indices.
@@ -127,9 +140,35 @@
     if(view)addTube(view,gallery.parentElement,gallery,[],"power",true);
   }
   const tubeButtons=tubeSlots.map(slot=>slot.lamp);
+  function headerTextRects(slot){
+    // Text ranges include inline links, bold text and wrapped lines.
+    // Whole paragraph boxes are conservative; headings use their text
+    // rectangles so their unused right-hand space can also be occupied.
+    return slot.columns.flatMap(e=>{
+      if(e.matches("p,.badge"))return [e.getBoundingClientRect()];
+      const range=document.createRange();range.selectNodeContents(e);
+      return Array.from(range.getClientRects());
+    }).filter(r=>r.width>0&&r.height>0);
+  }
   function availableGaps(slot){
     const rect=slot.area.getBoundingClientRect();
     if(rect.width<1||rect.height<1)return [];
+    if(slot.header){
+      const text=headerTextRects(slot);
+      const next=slot.columns[slot.columns.length-1].nextElementSibling;
+      if(!next||next===slot.lamp||!text.length)return [];
+      const bottom=Math.min(rect.bottom,next.getBoundingClientRect().top-5);
+      const tops=[rect.top,...slot.columns.map(e=>e.getBoundingClientRect().top),
+        ...text.map(r=>r.bottom+8)];
+      const gaps=[];
+      for(const top of tops){
+        if(bottom-top<112)continue;
+        const occupied=text.filter(r=>r.bottom>top&&r.top<bottom);
+        const left=Math.max(rect.left,...occupied.map(r=>r.right))+18;
+        if(rect.right-left>=94)gaps.push({left,right:rect.right,top,bottom});
+      }
+      return gaps;
+    }
     if(slot.gallery){
       const visibleCards=Array.from(slot.area.querySelectorAll(".shot:not([hidden])"));
       // Only six visible thumbnails (three on phones) are loaded eagerly.
@@ -158,8 +197,8 @@
       if(slot.view.hidden||tubeCompact.matches)continue;
       for(const gap of availableGaps(slot)){
         const h=gap.bottom-gap.top,w=gap.right-gap.left;
-        const width=Math.floor(Math.min(620,w-20,(h-30)*.72));
-        if(width<150)continue;
+        const width=Math.floor(Math.min(620,w-20,(h-(slot.header?23:30))*.72));
+        if(width<(slot.header?72:150))continue;
         const existing=best.get(slot.view);
         if(!existing||width>existing.width)best.set(slot.view,{slot,width,gap});
       }
@@ -177,9 +216,9 @@
       // Final guard against actual browser layout (font changes, fragments,
       // video aspect ratio, mobile rotation, or CSS overrides).
       const box=lamp.getBoundingClientRect();
-      const occupied=slot.gallery?Array.from(slot.area.querySelectorAll(".shot:not([hidden])")):slot.columns;
-      const overlaps=occupied.some(e=>{
-        const r=e.getBoundingClientRect();
+      const occupied=slot.header?headerTextRects(slot):
+        (slot.gallery?Array.from(slot.area.querySelectorAll(".shot:not([hidden])")):slot.columns).map(e=>e.getBoundingClientRect());
+      const overlaps=occupied.some(r=>{
         return Math.min(box.right,r.right)-Math.max(box.left,r.left)>1 &&
                Math.min(box.bottom,r.bottom)-Math.max(box.top,r.top)>1;
       });

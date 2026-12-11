@@ -400,3 +400,11 @@ body.lmo-workspace{--tube-light-level:.62}
 #lmo-audio-player{width:100%}
 #lmo-audio-dialog a{color:var(--tone-link)}
 @media(prefers-reduced-motion:reduce){.lmo-instrument.lmo-vu-live .lmo-vu-needle{transform:rotate(-20deg)}}
+
+/* Explicit audio input selector. Distinct button, not a tiny status label. */
+.lmo-source-strip{height:24px;gap:5px}
+.lmo-source-strip button{min-height:23px;padding:3px 7px;font:600 11px/1.2 "IBM Plex Sans",sans-serif;letter-spacing:0;border-color:#8e826b;background:linear-gradient(#393a3d,#242529)}
+#lmo-audio-source #lmo-source-label{font-size:9px;letter-spacing:.04em;color:var(--tone-accent-soft);padding-left:5px;border-left:1px solid #77736b}
+#lmo-audio-stop{min-width:24px;padding:3px 5px}
+#lmo-audio-source:focus-visible,#lmo-audio-stop:focus-visible{outline:2px solid var(--tone-accent);outline-offset:2px}
+@media(max-width:1050px){.lmo-source-strip button{font-size:10px;padding-inline:4px;gap:3px}}
