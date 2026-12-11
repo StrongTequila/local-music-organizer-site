@@ -101,7 +101,7 @@
     const range=document.getElementById("lmo-tuner-range"),knob=document.getElementById("lmo-tuner-knob");
     const readout=document.getElementById("lmo-tuner-station"),band=document.getElementById("lmo-tuner-band"),counter=document.getElementById("lmo-tuner-counter"),bands=document.getElementById("lmo-tuner-bands");
     const eyeLeft=document.getElementById("lmo-eye-left"),eyeRight=document.getElementById("lmo-eye-right"),percent=document.getElementById("lmo-eye-percent");
-    const clock=document.getElementById("lmo-nixie-display"),digits=Array.from(clock.querySelectorAll(".lmo-nixie-digit > span"));
+    const clock=document.getElementById("lmo-nixie-display"),digits=Array.from(clock.querySelectorAll(".lmo-nx-active"));
     const toolbar=document.querySelector(".lmo-workspace-toolbar");
     if(stations.length>1&&range&&knob&&readout&&band&&counter&&bands&&eyeLeft&&eyeRight&&percent&&digits.length===6){
       const last=stations.length-1;
@@ -191,16 +191,31 @@
       if(typeof ResizeObserver!=="undefined")new ResizeObserver(scheduleProgress).observe(main);
       function updateClock(){
         const now=new Date(),value=[now.getHours(),now.getMinutes(),now.getSeconds()].map(n=>String(n).padStart(2,"0")).join("");
-        digits.forEach((digit,i)=>{if(digit.textContent!==value[i])digit.textContent=value[i];});
+        digits.forEach((digit,i)=>{
+          if(digit.dataset.value===value[i])return;
+          digit.dataset.value=value[i];
+          digit.querySelectorAll(".lmo-nx-wire").forEach(wire=>wire.setAttribute("href","#lmo-nx-num-"+value[i]));
+        });
         clock.setAttribute("aria-label","Local time "+value.slice(0,2)+":"+value.slice(2,4)+":"+value.slice(4));
       }
       const clockCompact=matchMedia("(max-width: 900px), (max-width: 950px) and (pointer: coarse)");
+      const clockTop=matchMedia("(min-width:1500px)");
+      const clockWrap=document.getElementById("lmo-retro-clock");
+      const topSlot=document.getElementById("lmo-clock-top-slot"),compactSlot=document.getElementById("lmo-clock-compact-slot");
+      function placeClock(){
+        const top=clockTop.matches;
+        (top?topSlot:compactSlot).appendChild(clockWrap);
+        topSlot.hidden=!top;compactSlot.hidden=top||clockCompact.matches;
+        clockWrap.hidden=clockCompact.matches;
+      }
       function clockVisibility(){
+        placeClock();
         if(clockTimer){clearInterval(clockTimer);clockTimer=0;}
         if(!document.hidden&&!clockCompact.matches){updateClock();clockTimer=setInterval(updateClock,1000);}
       }
       document.addEventListener("visibilitychange",()=>{clockVisibility();scheduleProgress();});
       clockCompact.addEventListener?.("change",clockVisibility);
+      clockTop.addEventListener?.("change",clockVisibility);
       window.addEventListener("pagehide",()=>{if(clockTimer)clearInterval(clockTimer);clockTimer=0;});
       window.addEventListener("pageshow",clockVisibility);
       retro.hidden=false;
