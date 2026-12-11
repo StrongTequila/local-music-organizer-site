@@ -377,38 +377,62 @@ body.lmo-workspace{--tube-light-level:.62}
    sibling of the masonry gallery, never a member of its screenshot columns. */
 .lmo-workspace #screenshots .lmo-gap-tube{z-index:1}
 
-/* Optional live signal source, styled as an amplifier input selector. */
-.lmo-source-bank{display:flex;flex-direction:column;gap:1px;min-width:0}
-.lmo-source-strip{display:flex;align-items:center;justify-content:center;gap:5px;height:16px}
-.lmo-source-strip button{display:flex;align-items:center;gap:5px;justify-content:center;background:#222327;border:1px solid #515159;border-radius:2px;color:#d8d7d1;padding:1px 6px;font:600 9px/1.2 "IBM Plex Sans",sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap}
-.lmo-source-strip button:hover{border-color:var(--tone-accent);color:var(--tone-accent-soft)}
-.lmo-source-led{width:6px;height:6px;border-radius:50%;background:#b49b65}
-.lmo-vu-live .lmo-source-led{background:#94e0a4;box-shadow:0 0 5px #94e0a4}
-.lmo-instrument.lmo-vu-live .lmo-vu-needle{animation:none!important;transform:rotate(var(--live-angle,-54deg))}
-#lmo-audio-dialog{width:min(540px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:24px;border:1px solid var(--studio-border,#494a4d);border-radius:7px;background:#1b1d21;color:var(--tone-ink,#f1f0e9);box-shadow:0 20px 90px #000a;overflow:auto}
-#lmo-audio-dialog::backdrop{background:#000b}
-.lmo-audio-dialog-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
-.lmo-audio-kicker{font-size:11px;letter-spacing:.12em;color:var(--tone-accent-soft,#e3c687)}
-#lmo-audio-dialog h2{font-size:29px;margin:4px 0 8px}
-#lmo-audio-close{background:none;border:1px solid #666;border-radius:3px;color:inherit;font-size:24px;line-height:1.2;cursor:pointer;width:38px;height:38px}
-.lmo-audio-options{display:grid;gap:8px;margin:15px 0}
-.lmo-audio-options button{display:grid;text-align:left;gap:4px;border:1px solid #55565d;background:#26282d;border-radius:4px;padding:12px;color:inherit;font:inherit;cursor:pointer}
-.lmo-audio-options button:hover{border-color:var(--tone-accent)}
-.lmo-audio-options button:disabled{opacity:.5;cursor:not-allowed}
-.lmo-audio-options small,.lmo-audio-privacy{font-size:13px;color:#c1c3c8;line-height:1.5}
-#lmo-audio-status{padding:10px;border:1px solid #51545a;border-radius:3px;font-size:13px;color:var(--tone-accent-soft)}
-#lmo-audio-player{width:100%}
-#lmo-audio-dialog a{color:var(--tone-link)}
-@media(prefers-reduced-motion:reduce){.lmo-instrument.lmo-vu-live .lmo-vu-needle{transform:rotate(-20deg)}}
 
-/* Explicit audio input selector. Distinct button, not a tiny status label. */
-.lmo-source-strip{height:24px;gap:5px}
-.lmo-source-strip button{min-height:23px;padding:3px 7px;font:600 11px/1.2 "IBM Plex Sans",sans-serif;letter-spacing:0;border-color:#8e826b;background:linear-gradient(#393a3d,#242529)}
-#lmo-audio-source #lmo-source-label{font-size:9px;letter-spacing:.04em;color:var(--tone-accent-soft);padding-left:5px;border-left:1px solid #77736b}
-#lmo-audio-stop{min-width:24px;padding:3px 5px}
-#lmo-audio-source:focus-visible,#lmo-audio-stop:focus-visible{outline:2px solid var(--tone-accent);outline-offset:2px}
-@media(max-width:1050px){.lmo-source-strip button{font-size:10px;padding-inline:4px;gap:3px}}
+/* Analogue meter mode selector. All movement is explicitly simulated. */
+.lmo-source-bank{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lmo-meter-switch{display:flex;align-items:center;justify-content:center;gap:3px;height:24px}
+.lmo-meter-mode-label{font:600 8px/1 "IBM Plex Sans",sans-serif;color:#bdbbb2;letter-spacing:.09em;margin-right:2px}
+.lmo-meter-switch button{min-height:22px;padding:3px 6px;border:1px solid #606066;border-radius:2px;background:linear-gradient(#37383c,#25262a);box-shadow:inset 0 1px #ffffff12;color:#d8d8d6;font:600 10px/1.2 "IBM Plex Sans",sans-serif;cursor:pointer}
+.lmo-meter-switch button[aria-pressed="true"]{color:var(--tone-accent-soft);border-color:var(--tone-accent);background:#292821;box-shadow:inset 0 1px 3px #0009}
+.lmo-meter-switch button:focus-visible{outline:2px solid var(--tone-accent);outline-offset:2px}
+.lmo-instrument[data-meter-mode="off"] .lmo-vu-needle{animation:none!important;transform:rotate(-54deg)}
+.lmo-instrument.lmo-vu-playing[data-meter-mode="peak"] .lmo-vu-l .lmo-vu-needle{animation:lmo-meter-peak-l 2.6s linear infinite}
+.lmo-instrument.lmo-vu-playing[data-meter-mode="peak"] .lmo-vu-r .lmo-vu-needle{animation:lmo-meter-peak-r 2.9s linear infinite}
+@keyframes lmo-meter-peak-l{0%,100%{transform:rotate(-44deg)}5%{transform:rotate(38deg)}23%{transform:rotate(-30deg)}29%{transform:rotate(22deg)}49%{transform:rotate(-42deg)}54%{transform:rotate(48deg)}76%{transform:rotate(-20deg)}81%{transform:rotate(19deg)}}
+@keyframes lmo-meter-peak-r{0%,100%{transform:rotate(-42deg)}7%{transform:rotate(17deg)}22%{transform:rotate(-29deg)}28%{transform:rotate(42deg)}48%{transform:rotate(-37deg)}57%{transform:rotate(30deg)}74%{transform:rotate(-26deg)}82%{transform:rotate(46deg)}}
+@media(prefers-reduced-motion:reduce){.lmo-instrument .lmo-vu-needle{animation:none!important}.lmo-instrument[data-meter-mode="off"] .lmo-vu-needle{transform:rotate(-54deg)}}
 
-.lmo-audio-device{display:grid;gap:8px}
-.lmo-audio-device label{font-size:13px;font-weight:600}
-.lmo-audio-device select{width:100%;padding:9px 12px;color:inherit;background:#26282d;border:1px solid #55565d;border-radius:4px;font:inherit}
+/* Vintage receiver faceplate: navigation, reading indicator and local clock. */
+.lmo-retro-panel{display:grid;grid-template-columns:minmax(0,1fr) 184px 190px;align-items:center;gap:16px;padding:10px var(--studio-gutter);background:linear-gradient(180deg,#333438,#222328 12%,#1a1b20 90%,#28292d);border-bottom:1px solid var(--studio-border);box-shadow:inset 0 1px #ffffff12;color:#d9d8d3}
+.lmo-retro-tuner{display:flex;align-items:center;gap:14px;min-width:0}
+.lmo-retro-dial{flex:1;min-width:0;padding:7px 12px 8px;border:1px solid #515b61;border-radius:3px;background:radial-gradient(ellipse at 50% 0,#17313b 0,#0c181e 65%,#080e12);box-shadow:inset 0 1px 8px #000c,0 1px #ffffff14;direction:ltr}
+.lmo-retro-dial-head{display:flex;justify-content:space-between;align-items:center;font:600 9px/1.1 "IBM Plex Sans",sans-serif;letter-spacing:.14em;color:#8aafc2}
+.lmo-tuner-readout{display:flex;align-items:baseline;gap:12px;margin:4px 0 5px;white-space:nowrap}
+#lmo-tuner-band{color:#88b4c9;font:600 10px/1 "IBM Plex Sans",sans-serif;letter-spacing:.12em;flex:none}
+#lmo-tuner-station{font:600 clamp(13px,1.2vw,18px)/1.2 "Space Grotesk",sans-serif;color:#e0f4ff;text-shadow:0 0 9px #8ccef180;overflow:hidden;text-overflow:ellipsis}
+.lmo-tuner-scale{position:relative;margin-inline:3px}
+.lmo-tuner-bands{display:flex;color:#8aafc2;font:500 8px/1.2 "IBM Plex Sans",sans-serif;letter-spacing:.05em;gap:0}
+.lmo-tuner-bands span{min-width:0;text-align:center;border-left:1px solid #50788b80;overflow:hidden;white-space:nowrap}
+.lmo-tuner-bands span:last-child{border-right:1px solid #50788b80}
+.lmo-tuner-ticks{height:13px;margin-top:3px;background:repeating-linear-gradient(90deg,#8bb4c7 0 1px,transparent 1px calc(100% / var(--station-count,29)));border-bottom:1px solid #8bb4c788;mask-image:linear-gradient(#0007,#000)}
+#lmo-tuner-range{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;background:transparent;touch-action:pan-y;direction:ltr}
+#lmo-tuner-range::-webkit-slider-runnable-track{height:23px;background:transparent}
+#lmo-tuner-range::-moz-range-track{height:23px;background:transparent}
+#lmo-tuner-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:5px;height:25px;background:#ffbf70;border:0;border-radius:1px;box-shadow:0 0 7px #fca34e;cursor:ew-resize}
+#lmo-tuner-range::-moz-range-thumb{width:5px;height:25px;background:#ffbf70;border:0;border-radius:1px;box-shadow:0 0 7px #fca34e;cursor:ew-resize}
+#lmo-tuner-range:focus-visible,.lmo-tuner-knob:focus-visible{outline:2px solid var(--tone-accent);outline-offset:4px}
+.lmo-tuner-control{display:grid;justify-items:center;gap:3px;flex:none;font:600 9px/1.1 "IBM Plex Sans",sans-serif;color:#b9b8b3;letter-spacing:.1em}
+.lmo-tuner-knob{width:58px;height:58px;display:grid;place-items:center;background:radial-gradient(circle,#111 64%,#777 66%,#252629 70%);border-radius:50%;cursor:grab;touch-action:none;box-shadow:0 3px 7px #000b}
+.lmo-tuner-knob:active{cursor:grabbing}
+.lmo-tuner-rotor{position:relative;display:block;width:49px;height:49px;border-radius:50%;transform:rotate(var(--tuning-angle,-135deg));background:repeating-conic-gradient(from 0deg,#ffffff12 0deg,#00000018 2deg,#ffffff08 4deg),radial-gradient(circle at 42% 38%,#b9b9b8,#7f8284 54%,#34363a 66%,#b2b4b5 69%,#222428 74%);border:1px solid #aaa;box-shadow:inset 0 1px 2px #fff7}
+.lmo-tuner-rotor>span{position:absolute;width:2px;height:13px;left:calc(50% - 1px);top:3px;background:#202124;box-shadow:1px 0 #ddd}
+.lmo-retro-eye,.lmo-retro-clock{min-width:0;display:grid;gap:3px;align-items:center;justify-items:center;border-left:1px solid #4b4c51;padding-left:13px}
+.lmo-retro-eye svg{display:block;width:100%;height:58px;filter:brightness(calc(.65 + var(--tube-light-level,.62)*.5))}
+.lmo-retro-label{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;color:#b8b6ac;font:600 9px/1.2 "IBM Plex Sans",sans-serif;letter-spacing:.065em;white-space:nowrap}
+.lmo-retro-label span{color:#90958e;font-size:8px;letter-spacing:.04em}
+#lmo-eye-percent{color:#9af0bb;font-variant-numeric:tabular-nums}
+.lmo-nixie-display{display:flex;align-items:center;justify-content:center;gap:3px;height:58px;direction:ltr}
+.lmo-nixie-digit{width:23px;height:45px;display:grid;place-items:center;position:relative;isolation:isolate;border:1px solid #6a5140;border-radius:11px 11px 4px 4px;background:radial-gradient(ellipse at 50% 75%,#60301575,transparent 72%),linear-gradient(90deg,#30241d,#151313 24%,#1d1612 80%,#6d5943);box-shadow:inset 2px 0 2px #bdab8b38,inset -2px 0 3px #0008,0 3px 0 #3a302a}
+.lmo-nixie-digit::before{content:"";position:absolute;inset:5px 3px 7px;border-radius:7px;background:repeating-linear-gradient(45deg,#9b816222 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,#9b816222 0 1px,transparent 1px 4px);z-index:-1}
+.lmo-nixie-digit>span{font:400 29px/1 Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:#ffc38a;text-shadow:0 0 2px #fff0c0,0 0 5px #ff812c,0 0 12px #ed501c;filter:brightness(calc(.6 + var(--tube-light-level,.62)*.65))}
+.lmo-nixie-colon{font:400 18px/1 Georgia,serif;color:#ffb06a;text-shadow:0 0 6px #e96c2a}
+@media(max-width:1400px){.lmo-retro-panel{gap:10px;grid-template-columns:minmax(0,1fr) 146px 181px}.lmo-retro-eye,.lmo-retro-clock{padding-left:8px}.lmo-retro-label{gap:4px}.lmo-retro-label span{font-size:7px}}
+@media(max-width:1100px){.lmo-retro-panel{grid-template-columns:minmax(0,1fr) 181px}.lmo-retro-eye{display:none}}
+@media(max-width:900px),(max-width:950px) and (pointer:coarse){.lmo-retro-panel{grid-template-columns:minmax(0,1fr);gap:0}.lmo-retro-clock{display:none}.lmo-retro-tuner{gap:8px}}
+@media(max-width:620px){.lmo-retro-panel{padding:7px 12px}.lmo-retro-dial{padding:5px 8px}.lmo-tuner-control{display:none}.lmo-tuner-bands{font-size:6px;letter-spacing:0}.lmo-retro-dial-head{font-size:8px}.lmo-tuner-readout{gap:7px}#lmo-tuner-band{font-size:8px}#lmo-tuner-station{font-size:13px}}
+
+/* Keep the reading indicator visible on roomy desktop displays. */
+@media(min-width:1201px) and (min-height:850px){
+ .lmo-retro-panel{position:sticky;top:var(--lmo-toolbar-height,100px);z-index:39}
+ .lmo-workspace [id]{scroll-margin-top:calc(var(--lmo-toolbar-height,100px) + var(--lmo-retro-height,100px) + 12px)}
+}

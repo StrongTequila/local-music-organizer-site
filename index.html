@@ -103,7 +103,7 @@
 #health-workflows .media-showcase-head > div{min-width:0}
 #health-workflows .media-tabs{justify-content:flex-start}
 </style>
-<link rel="stylesheet" href="workspace.css?v=20261211audioonly">
+<link rel="stylesheet" href="workspace.css?v=20261211retropanel">
 </head>
 <body class="lmo-workspace">
 <div class="lmo-workspace-shell"><aside class="lmo-workspace-sidebar" id="workspace-sidebar"><div class="lmo-sidebar-brand"><a class="brand" href="/">
@@ -129,7 +129,7 @@
  <text x="12" y="53" font-size="8.5" font-weight="700" fill="#574227">R</text>
  <g class="lmo-vu-needle"><line x1="60" y1="62" x2="60" y2="12" stroke="#28211a" stroke-width="1.25"/><circle cx="60" cy="61" r="2.4" fill="#5b4227"/></g>
  <path d="M 5 58 H 115" stroke="#675130" stroke-width=".7" opacity=".5"/>
- </svg></div><div class="lmo-source-strip"><button id="lmo-audio-source" type="button" aria-haspopup="dialog" title="Choose audio input, local file or demo mode"><span class="lmo-source-led" aria-hidden="true"></span><span>Audio source</span><span aria-hidden="true">▾</span><span id="lmo-source-label">DEMO</span></button><button id="lmo-audio-stop" type="button" hidden aria-label="Stop audio source" title="Stop audio source">■</button></div></div><div class="lmo-brightness" id="lmo-brightness-control" hidden>
+ </svg></div><div class="lmo-meter-switch" role="group" aria-label="Simulated meter movement" title="Decorative meter animation — no audio is measured"><span class="lmo-meter-mode-label">METER</span><button type="button" data-meter-mode="vu" aria-pressed="true" title="Smooth VU-style demonstration">VU</button><button type="button" data-meter-mode="peak" aria-pressed="false" title="Fast peak-style demonstration">PEAK</button><button type="button" data-meter-mode="off" aria-pressed="false" title="Stop needle movement">OFF</button></div></div><div class="lmo-brightness" id="lmo-brightness-control" hidden>
 <div class="lmo-brightness-label"><span>BRIGHTNESS</span><output id="lmo-brightness-value" for="lmo-brightness-knob">50%</output></div>
 <div class="lmo-knob" id="lmo-brightness-knob" role="slider" tabindex="0" aria-label="Site brightness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent" title="Turn to adjust site brightness · double-click to reset">
 <svg class="lmo-knob-scale" viewBox="0 0 76 76" aria-hidden="true" fill="none" stroke="currentColor"><line x1="16.79" y1="59.21" x2="12.54" y2="63.46" stroke-width="1.7"/><line x1="7.57" y1="47.89" x2="3.76" y2="49.12" stroke-width="1.1"/><line x1="6.39" y1="32.99" x2="2.44" y2="32.37" stroke-width="1.1"/><line x1="12.11" y1="19.19" x2="8.88" y2="16.84" stroke-width="1.1"/><line x1="23.47" y1="9.49" x2="21.66" y2="5.92" stroke-width="1.1"/><line x1="38.0" y1="8.0" x2="38.0" y2="2.0" stroke-width="1.7"/><line x1="52.53" y1="9.49" x2="54.34" y2="5.92" stroke-width="1.1"/><line x1="63.89" y1="19.19" x2="67.12" y2="16.84" stroke-width="1.1"/><line x1="69.61" y1="32.99" x2="73.56" y2="32.37" stroke-width="1.1"/><line x1="68.43" y1="47.89" x2="72.24" y2="49.12" stroke-width="1.1"/><line x1="59.21" y1="59.21" x2="63.46" y2="63.46" stroke-width="1.7"/></svg><span class="lmo-knob-rotor" aria-hidden="true"><span class="lmo-knob-face"></span><span class="lmo-knob-needle"></span></span>
@@ -138,6 +138,21 @@
 <button type="button" data-tone-preset="classic" aria-pressed="true">Classic</button>
 <button type="button" data-tone-preset="glass" aria-pressed="false">Glass</button>
 <button type="button" id="lmo-tone-reset" title="Reset palette and brightness">Reset</button></div><div class="lmo-tone-faders" role="group" aria-label="Tone EQ"><label class="lmo-tone-fader"><span>LOW</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-low" aria-label="Background temperature" title="Background temperature"><output id="lmo-tone-low-value" for="lmo-tone-low">0</output></label><label class="lmo-tone-fader"><span>MID</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-mid" aria-label="Accent hue" title="Accent hue"><output id="lmo-tone-mid-value" for="lmo-tone-mid">0</output></label><label class="lmo-tone-fader"><span>HIGH</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-high" aria-label="Text and heading tint" title="Text and heading tint"><output id="lmo-tone-high-value" for="lmo-tone-high">0</output></label></div></div></div><a class="lmo-toolbar-guide" href="LocalMusicOrganizer_UserGuide.pdf">User Guide</a><a class="lmo-toolbar-download" href="https://apps.apple.com/us/app/local-music-organizer/id6790746382?mt=12" target="_blank" rel="noopener">Mac App Store <span aria-hidden="true">↗</span></a></div></header><button id="workspace-backdrop" type="button" aria-label="Close navigation" hidden></button>
+<div id="lmo-retro-panel" class="lmo-retro-panel" hidden aria-label="Vintage navigation controls">
+<div class="lmo-retro-tuner">
+<div class="lmo-retro-dial"><div class="lmo-retro-dial-head"><span>LMO · ANALOG TUNER</span><span id="lmo-tuner-counter">01 / 30</span></div>
+<div class="lmo-tuner-readout"><span id="lmo-tuner-band">EXPLORE</span><output id="lmo-tuner-station">Overview</output></div>
+<div class="lmo-tuner-scale"><div id="lmo-tuner-bands" class="lmo-tuner-bands" aria-hidden="true"></div><div class="lmo-tuner-ticks" aria-hidden="true"></div><input type="range" id="lmo-tuner-range" min="0" max="29" step="1" value="0" aria-label="Tune to a website section" aria-valuetext="Overview"></div>
+</div><div class="lmo-tuner-control"><div id="lmo-tuner-knob" class="lmo-tuner-knob" role="slider" tabindex="0" aria-label="Tuning knob, select website section" aria-valuemin="1" aria-valuemax="30" aria-valuenow="1" aria-valuetext="Overview"><span aria-hidden="true" class="lmo-tuner-rotor"><span></span></span></div><span>TUNING</span></div>
+</div>
+<div class="lmo-retro-eye" title="EM84-style indicator of reading progress"><svg viewBox="0 0 184 65" role="img" aria-label="Magic eye reading progress" aria-hidden="true">
+<defs><linearGradient id="lmo-eye-glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#73837b" stop-opacity=".35"/><stop offset=".35" stop-color="#152b24" stop-opacity=".12"/><stop offset="1" stop-color="#c2d2ca" stop-opacity=".16"/></linearGradient><linearGradient id="lmo-eye-phosphor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8affbd"/><stop offset=".45" stop-color="#21e876"/><stop offset="1" stop-color="#087b45"/></linearGradient><filter id="lmo-eye-blur"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+<rect x="2" y="5" width="180" height="55" rx="24" fill="#111915" stroke="#53635a"/><rect x="13" y="15" width="158" height="34" rx="9" fill="#0a130e" stroke="#304d3c"/>
+<path d="M22 23H162V41H22Z" fill="#102b1d"/><g id="lmo-eye-bars"><rect id="lmo-eye-left" x="24" y="24" width="18" height="16" rx="1" fill="url(#lmo-eye-phosphor)"/><rect id="lmo-eye-right" x="142" y="24" width="18" height="16" rx="1" fill="url(#lmo-eye-phosphor)"/></g><use href="#lmo-eye-bars" filter="url(#lmo-eye-blur)" opacity=".75"/>
+<path d="M20 20H164M20 44H164" stroke="#75d59a" stroke-opacity=".25"/><rect x="2.5" y="5.5" width="179" height="54" rx="23" fill="url(#lmo-eye-glass)" pointer-events="none"/><path d="M17 13Q9 19 10 32M165 13Q174 19 174 32" stroke="#d9e4d7" stroke-opacity=".5" stroke-width="1.3" fill="none"/>
+</svg><div class="lmo-retro-label">EM84 <span>READING PROGRESS</span><output id="lmo-eye-percent">0%</output></div></div>
+<div class="lmo-retro-clock"><div class="lmo-nixie-display" id="lmo-nixie-display" role="timer" aria-live="off" aria-label="Local time"><span class="lmo-nixie-digit"><span aria-hidden="true">0</span></span><span class="lmo-nixie-digit"><span aria-hidden="true">0</span></span><span class="lmo-nixie-colon" aria-hidden="true">:</span><span class="lmo-nixie-digit"><span aria-hidden="true">0</span></span><span class="lmo-nixie-digit"><span aria-hidden="true">0</span></span><span class="lmo-nixie-colon" aria-hidden="true">:</span><span class="lmo-nixie-digit"><span aria-hidden="true">0</span></span><span class="lmo-nixie-digit"><span aria-hidden="true">0</span></span></div><div class="lmo-retro-label">NIXIE <span>LOCAL TIME</span></div></div>
+</div>
 <main id="workspace-main"><section data-workspace-view="Overview" data-workspace-group="Explore" data-workspace-key="overview" id="overview" class="hero">
 <div class="wrap hero-grid">
 <div class="lmo-hero-copy">
@@ -1412,20 +1427,7 @@
   sync();
 }());
 </script>
-<script src="workspace.js?v=20261211headerlamps"></script>
-<dialog id="lmo-audio-dialog" aria-labelledby="lmo-audio-title"><div class="lmo-audio-dialog-head"><div><span class="lmo-audio-kicker">LMO · SIGNAL INPUT</span><h2 id="lmo-audio-title">VU meter source</h2></div><button id="lmo-audio-close" type="button" aria-label="Close audio source settings">×</button></div>
-<p>Make the analogue meters respond to real audio. The meters show relative signal levels, not calibrated loudness measurements.</p>
-<div class="lmo-audio-options">
+<script src="workspace.js?v=20261211retropanel"></script>
 
-<div class="lmo-audio-device"><label for="lmo-input-device">Audio input device</label><select id="lmo-input-device"><option value="">Browser default</option></select><button type="button" id="lmo-source-input"><strong>Connect audio input</strong><small>Microphone or an existing virtual audio device (such as BlackHole). No screen sharing, no audio playback through this input. Device names may appear only after permission is granted.</small></button><small>To measure Music.app directly, route its sound to a virtual input using macOS audio settings. A normal microphone measures sound in the room, not the digital output.</small></div>
-<button type="button" id="lmo-source-file"><strong>Local audio file</strong><small>Choose a supported file and play it locally. No upload.</small></button>
-<button type="button" id="lmo-source-demo"><strong>Demo / disconnect</strong><small>Stop any active source and return to the simulated meters.</small></button>
-</div>
-<input id="lmo-audio-file" type="file" accept="audio/*,.flac,.m4a,.aiff,.wav,.mp3,.ogg,.opus,.aac" hidden>
-<audio id="lmo-audio-player" controls preload="none" hidden></audio>
-<p id="lmo-audio-status" role="status" aria-live="polite">Demo mode. No audio access.</p>
-<p class="lmo-audio-privacy">Audio is analysed in memory in this browser only. No recording, upload or storage of audio. No screen, window or camera access is requested. Stop at any time using the square button. Audio access never starts automatically. <a href="/privacy">Privacy Policy</a></p>
-</dialog>
-<script src="audio-source.js?v=20261211audioonly"></script>
 </body>
 </html>

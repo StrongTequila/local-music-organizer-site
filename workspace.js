@@ -13,6 +13,7 @@
   const title = document.getElementById("workspace-title");
   const category = document.getElementById("workspace-category");
   let active = null;
+  let syncRetro=()=>{};
   let menuOpen = false;
   let collapsed = false;
   const home = document.getElementById("overview");
@@ -56,6 +57,7 @@
     // secondary route. Keep the same original DOM and #resources deep link.
     views.forEach(section=>section.hidden=section!==view && !(view===home && section.id==="resources"));
     active=view;
+    syncRetro(view);
     if(title)title.textContent=view.dataset.workspaceView;
     if(category)category.textContent=view.dataset.workspaceGroup;
     links.forEach(link=>{
@@ -91,6 +93,130 @@
   // Preserve direct links from guides, external bookmarks and the browser's Back button.
   if(!show(location.hash,{scroll:!!location.hash}))show("#overview");
   updateMenu();
+
+  // Retro navigation: section numbers, not radio frequencies.
+  const retro=document.getElementById("lmo-retro-panel");
+  if(retro){
+    const stations=links.map(link=>views.find(view=>view.id===link.dataset.workspaceLink)).filter(Boolean);
+    const range=document.getElementById("lmo-tuner-range"),knob=document.getElementById("lmo-tuner-knob");
+    const readout=document.getElementById("lmo-tuner-station"),band=document.getElementById("lmo-tuner-band"),counter=document.getElementById("lmo-tuner-counter"),bands=document.getElementById("lmo-tuner-bands");
+    const eyeLeft=document.getElementById("lmo-eye-left"),eyeRight=document.getElementById("lmo-eye-right"),percent=document.getElementById("lmo-eye-percent");
+    const clock=document.getElementById("lmo-nixie-display"),digits=Array.from(clock.querySelectorAll(".lmo-nixie-digit > span"));
+    const toolbar=document.querySelector(".lmo-workspace-toolbar");
+    if(stations.length>1&&range&&knob&&readout&&band&&counter&&bands&&eyeLeft&&eyeRight&&percent&&digits.length===6){
+      const last=stations.length-1;
+      range.max=String(last);knob.setAttribute("aria-valuemax",String(stations.length));
+      const groupNames={"Explore":"EXPLORE","Library management":"LIBRARY","Audio Inspector":"AUDIO","Playback & conversion":"PLAYBACK","Guides & support":"GUIDES","Access":"ACCESS"};
+      const groups=[];
+      stations.forEach((view,i)=>{
+        const name=view.dataset.workspaceGroup;
+        if(!groups.length||groups[groups.length-1].name!==name)groups.push({name,start:i,count:1});
+        else groups[groups.length-1].count++;
+      });
+      groups.forEach(g=>{
+        const el=document.createElement("span");el.textContent=groupNames[g.name]||g.name;
+        el.style.flex=String(g.count);bands.appendChild(el);
+      });
+      retro.style.setProperty("--station-count",String(last));
+      let selected=0,drag=null,clockTimer=0,progressFrame=0;
+      const bound=v=>Math.max(0,Math.min(last,Math.round(v)));
+      function renderStation(index){
+        selected=bound(index);
+        const view=stations[selected],name=view.dataset.workspaceView;
+        range.value=String(selected);range.setAttribute("aria-valuetext",name);
+        knob.setAttribute("aria-valuenow",String(selected+1));knob.setAttribute("aria-valuetext",name);
+        knob.style.setProperty("--tuning-angle",(-135+270*selected/last)+"deg");
+        counter.textContent=String(selected+1).padStart(2,"0")+" / "+stations.length;
+        readout.textContent=name;band.textContent=groupNames[view.dataset.workspaceGroup]||view.dataset.workspaceGroup;
+      }
+      function commit(index){
+        renderStation(index);
+        const view=stations[selected],hash="#"+view.id;
+        if(active!==view){
+          if(location.hash!==hash)history.pushState(null,"",hash);
+          show(hash,{focus:false});
+        }
+        scheduleProgress();
+      }
+      function sync(view){
+        const i=stations.indexOf(view);if(i>=0)renderStation(i);
+        scheduleProgress();
+      }
+      range.addEventListener("input",()=>renderStation(Number(range.value)));
+      range.addEventListener("change",()=>commit(Number(range.value)));
+      range.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();commit(Number(range.value));}});
+      const angle=e=>{const r=knob.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI;};
+      knob.addEventListener("pointerdown",e=>{
+        if(e.button!==0||drag)return;
+        e.preventDefault();knob.focus({preventScroll:true});knob.setPointerCapture(e.pointerId);
+        drag={id:e.pointerId,angle:angle(e),continuous:-135+270*selected/last,start:selected};
+      });
+      knob.addEventListener("pointermove",e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        const a=angle(e);let d=a-drag.angle;if(d>180)d-=360;if(d<-180)d+=360;
+        drag.angle=a;drag.continuous=Math.max(-135,Math.min(135,drag.continuous+d));
+        renderStation((drag.continuous+135)*last/270);
+      });
+      knob.addEventListener("pointerup",e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        drag=null;commit(selected);
+      });
+      const cancelDrag=e=>{if(drag&&e.pointerId===drag.id){const start=drag.start;drag=null;renderStation(start);}};
+      knob.addEventListener("pointercancel",cancelDrag);knob.addEventListener("lostpointercapture",cancelDrag);
+      knob.addEventListener("keydown",e=>{
+        let next=selected;
+        if(e.key==="ArrowRight"||e.key==="ArrowUp")next++;
+        else if(e.key==="ArrowLeft"||e.key==="ArrowDown")next--;
+        else if(e.key==="PageUp")next+=5;
+        else if(e.key==="PageDown")next-=5;
+        else if(e.key==="Home")next=0;
+        else if(e.key==="End")next=last;
+        else return;
+        e.preventDefault();commit(next);
+      });
+      knob.addEventListener("wheel",e=>{if(document.activeElement!==knob)return;e.preventDefault();commit(selected+(e.deltaY<0?1:-1));},{passive:false});
+      // EM84 closes its two phosphor bars as the reader reaches the end.
+      // No microphone, audio stream or fabricated signal level.
+      function updateProgress(){
+        progressFrame=0;
+        const sc=document.scrollingElement;
+        const total=Math.max(0,sc.scrollHeight-sc.clientHeight);
+        const fraction=total>0?Math.max(0,Math.min(1,sc.scrollTop/total)):1;
+        const width=12+53*fraction;
+        eyeLeft.setAttribute("width",width.toFixed(2));eyeRight.setAttribute("width",width.toFixed(2));eyeRight.setAttribute("x",(160-width).toFixed(2));
+        percent.textContent=Math.round(fraction*100)+"%";
+      }
+      function scheduleProgress(){if(!progressFrame&&!document.hidden)progressFrame=requestAnimationFrame(updateProgress);}
+      window.addEventListener("scroll",scheduleProgress,{passive:true});window.addEventListener("resize",scheduleProgress,{passive:true});
+      if(typeof ResizeObserver!=="undefined")new ResizeObserver(scheduleProgress).observe(main);
+      function updateClock(){
+        const now=new Date(),value=[now.getHours(),now.getMinutes(),now.getSeconds()].map(n=>String(n).padStart(2,"0")).join("");
+        digits.forEach((digit,i)=>{if(digit.textContent!==value[i])digit.textContent=value[i];});
+        clock.setAttribute("aria-label","Local time "+value.slice(0,2)+":"+value.slice(2,4)+":"+value.slice(4));
+      }
+      const clockCompact=matchMedia("(max-width: 900px), (max-width: 950px) and (pointer: coarse)");
+      function clockVisibility(){
+        if(clockTimer){clearInterval(clockTimer);clockTimer=0;}
+        if(!document.hidden&&!clockCompact.matches){updateClock();clockTimer=setInterval(updateClock,1000);}
+      }
+      document.addEventListener("visibilitychange",()=>{clockVisibility();scheduleProgress();});
+      clockCompact.addEventListener?.("change",clockVisibility);
+      window.addEventListener("pagehide",()=>{if(clockTimer)clearInterval(clockTimer);clockTimer=0;});
+      window.addEventListener("pageshow",clockVisibility);
+      retro.hidden=false;
+      const measurePanel=()=>{
+        body.style.setProperty("--lmo-toolbar-height",(toolbar?.offsetHeight||100)+"px");
+        body.style.setProperty("--lmo-retro-height",retro.offsetHeight+"px");
+      };
+      measurePanel();
+      if(typeof ResizeObserver!=="undefined"){
+        const panelObserver=new ResizeObserver(measurePanel);
+        panelObserver.observe(retro);if(toolbar)panelObserver.observe(toolbar);
+      }
+      window.addEventListener("resize",measurePanel,{passive:true});
+      syncRetro=sync;sync(active||home);clockVisibility();
+    }
+  }
 
   // Lamps occupy actual measured unused space, including the hero, demo,
   // and the uneven bottom of the screenshot columns. They never add height.
@@ -392,7 +518,21 @@
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
       const mobileSlot = document.getElementById("lmo-mobile-brightness-slot");
       const eqCompact=window.matchMedia("(max-width: 1200px)");
-      const motion=()=>instrument.classList.toggle("lmo-vu-playing",!compact.matches && !document.hidden && !reduced.matches && !instrument.classList.contains("lmo-vu-live"));
+      const meterButtons=Array.from(instrument.querySelectorAll("[data-meter-mode]"));
+      const meterKey="lmo-site-meter-mode-v1";
+      let meterMode="vu";
+      try{const saved=localStorage.getItem(meterKey);if(["vu","peak","off"].includes(saved))meterMode=saved;}catch(_){}
+      const motion=()=>instrument.classList.toggle("lmo-vu-playing",meterMode!=="off" && !compact.matches && !document.hidden && !reduced.matches);
+      function setMeterMode(value,save=true){
+        if(!["vu","peak","off"].includes(value))return;
+        meterMode=value;instrument.dataset.meterMode=value;
+        meterButtons.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.meterMode===value)));
+        instrument.querySelector(".lmo-vu-bank")?.setAttribute("aria-label",value==="off"?"Analogue meters stopped. No audio is measured.":"Simulated "+(value==="vu"?"VU":"peak")+" meter movement. No audio is measured.");
+        motion();
+        if(save)try{localStorage.setItem(meterKey,value);}catch(_){}
+      }
+      meterButtons.forEach(button=>button.addEventListener("click",()=>setMeterMode(button.dataset.meterMode)));
+      setMeterMode(meterMode,false);
       const adaptInstrument=()=>{
         if (compact.matches && mobileSlot) {
           mobileSlot.appendChild(knobControl);
