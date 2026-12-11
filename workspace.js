@@ -353,7 +353,7 @@
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
       const mobileSlot = document.getElementById("lmo-mobile-brightness-slot");
       const eqCompact=window.matchMedia("(max-width: 1200px)");
-      const motion=()=>instrument.classList.toggle("lmo-vu-playing",!compact.matches && !document.hidden && !reduced.matches);
+      const motion=()=>instrument.classList.toggle("lmo-vu-playing",!compact.matches && !document.hidden && !reduced.matches && !instrument.classList.contains("lmo-vu-live"));
       const adaptInstrument=()=>{
         if (compact.matches && mobileSlot) {
           mobileSlot.appendChild(knobControl);
