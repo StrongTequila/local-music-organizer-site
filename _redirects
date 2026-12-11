@@ -11,7 +11,7 @@
 /screenshots/08-track-usage.jpg /screenshots/14-track-usage.jpg 301
 /screenshots/09-quality-duplicates.jpg /screenshots/17-quality-duplicates.jpg 301
 /screenshots/10-audio-inspector-1.jpg /screenshots/19-audio-inspector-lossless.jpg 301
-/screenshots/11-audio-inspector-2.jpg /screenshots/20-audio-inspector-lossy.jpg 301
+/screenshots/11-audio-inspector-2.jpg /screenshots/19.1-audio-inspector-more-info.jpg 301
 /screenshots/12-file-maintenance.jpg /screenshots/15-file-maintenance.jpg 301
 /screenshots/13-repair-convert-1.jpg /screenshots/10-repair-convert-format.jpg 301
 /screenshots/14-repair-convert-2.jpg /screenshots/11-repair-convert-format.jpg 301
@@ -21,3 +21,9 @@
 # Retired listings page: preserve legacy incoming links.
 /listings / 301
 /listings.html / 301
+
+# Retired Audio Inspector captures (current Single File examples).
+/screenshots/19.1-audio-inspector-lossless.jpg /screenshots/19.1-audio-inspector-more-info.jpg 301
+/screenshots/20-audio-inspector-lossy.jpg /screenshots/19-audio-inspector-lossless.jpg 301
+/screenshots/thumbs/19.1-audio-inspector-lossless.jpg /screenshots/thumbs/19.1-audio-inspector-more-info.jpg 301
+/screenshots/thumbs/20-audio-inspector-lossy.jpg /screenshots/thumbs/19-audio-inspector-lossless.jpg 301
