@@ -92,7 +92,74 @@
   if(!show(location.hash,{scroll:!!location.hash}))show("#overview");
   updateMenu();
 
-  const tubeButtons=Array.from(document.querySelectorAll("[data-tube-light]"));
+  // Fill only existing unused space below the shorter of two columns.
+  // The lamps are absolutely positioned; they never influence grid sizing.
+  const tubeSlots=[];
+  const tubeCompact=window.matchMedia("(max-width: 620px), (max-width: 950px) and (pointer: coarse)");
+  const patternNames=["power","triode"];
+  views.forEach((view,viewIndex)=>{
+    Array.from(view.querySelectorAll(".split")).forEach((grid,gridIndex)=>{
+      const columns=Array.from(grid.children);
+      if(columns.length!==2)return;
+      const name=patternNames[(viewIndex+gridIndex)%2];
+      const template=document.getElementById("lmo-tube-pattern-"+name);
+      if(!template)return;
+      const lamp=template.content.firstElementChild.cloneNode(true);
+      const prefix="tube-pattern-"+name+"-";
+      const unique="tube-gap-"+viewIndex+"-"+gridIndex+"-";
+      lamp.querySelectorAll("*").forEach(e=>{
+        for(const attr of Array.from(e.attributes)){
+          if(attr.value.includes(prefix))e.setAttribute(attr.name,attr.value.split(prefix).join(unique));
+        }
+      });
+      lamp.classList.add("lmo-gap-tube");lamp.hidden=true;
+      grid.classList.add("lmo-tube-gap-host");grid.appendChild(lamp);
+      tubeSlots.push({view,grid,columns,lamp});
+    });
+  });
+  const tubeButtons=tubeSlots.map(slot=>slot.lamp);
+  function layoutTubes(){
+    const best=new Map();
+    for(const slot of tubeSlots){
+      const {view,grid,columns,lamp}=slot;
+      if(view.hidden||tubeCompact.matches){lamp.hidden=true;continue;}
+      const rect=grid.getBoundingClientRect();
+      const a=columns[0].getBoundingClientRect(),b=columns[1].getBoundingClientRect();
+      // Reject stacked layouts, uneven starts, and grids without a real gap.
+      if(!rect.width||a.right>b.left+1||Math.abs(a.top-b.top)>12){lamp.hidden=true;continue;}
+      const shorter=a.bottom<b.bottom?a:b;
+      const gap=rect.bottom-shorter.bottom;
+      const width=Math.floor(Math.min(620,shorter.width*.94,(gap-28)*.72));
+      if(width<150){lamp.hidden=true;continue;}
+      const existing=best.get(view);
+      if(!existing||width>existing.width)best.set(view,{slot,width,rect,shorter,gap});
+    }
+    // At most one lamp per section, using its largest available gap.
+    for(const slot of tubeSlots){
+      const chosen=best.get(slot.view);
+      if(!chosen||chosen.slot!==slot){slot.lamp.hidden=true;continue;}
+      const {width,rect,shorter,gap}=chosen;
+      const lamp=slot.lamp;
+      const height=width*160/120+15;
+      lamp.style.width=width+"px";
+      lamp.style.left=(shorter.left-rect.left+(shorter.width-width)/2)+"px";
+      lamp.style.top=(shorter.bottom-rect.top+Math.max(8,Math.min(24,(gap-height)/2)))+"px";
+      lamp.hidden=false;
+    }
+  }
+  // ResizeObserver runs before paint; no extra frame with stale geometry.
+  function scheduleTubes(){layoutTubes();}
+  if(typeof ResizeObserver!=="undefined"){
+    const observer=new ResizeObserver(scheduleTubes);
+    tubeSlots.forEach(({grid,columns})=>{observer.observe(grid);columns.forEach(e=>observer.observe(e));});
+  }
+  const routeObserver=new MutationObserver(scheduleTubes);
+  views.forEach(view=>routeObserver.observe(view,{attributes:true,attributeFilter:["hidden"]}));
+  window.addEventListener("resize",scheduleTubes,{passive:true});
+  tubeCompact.addEventListener?.("change",scheduleTubes);
+  document.fonts?.ready.then(scheduleTubes);
+  main.addEventListener("load",scheduleTubes,true);
+  scheduleTubes();
   const tubeStorage="lmo-site-tube-light-v1";
   let tubesOn=true;
   try{tubesOn=localStorage.getItem(tubeStorage)!=="off";}catch(_){}
@@ -146,7 +213,7 @@
     const rgb=a=>"rgb("+a.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(",")+")";
     const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
     function applyTone(){
-      body.style.setProperty("--tube-light-level",String(.24+.76*level/100));
+      body.style.setProperty("--tube-light-level",String(.38+.62*level/100));
       const p=presets[tone.preset],t=level/50;
       const low=tone.low/100,mid=tone.mid/100,high=tone.high/100;
       const warm=low*12+p.temp*5;

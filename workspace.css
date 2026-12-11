@@ -357,3 +357,18 @@ body.lmo-workspace{--tube-light-level:.62}
 @media(max-width:900px){.lmo-tube-header{grid-template-columns:minmax(0,1fr) 82px;gap:14px}.lmo-tube{width:82px}}
 @media(max-width:620px),(max-width:950px) and (pointer:coarse){.lmo-tube-header{display:block}.lmo-tube{display:none}.lmo-tube-light{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.lmo-tube-light{animation:none!important}}
+
+/* Use the otherwise empty portion of a two-column section. The absolute
+   decoration is excluded from layout and automatically fits the actual gap. */
+.lmo-workspace .lmo-tube-gap-host{position:relative}
+.lmo-workspace .lmo-gap-tube{position:absolute;z-index:1;margin:0;max-width:100%;align-self:auto}
+.lmo-workspace .lmo-gap-tube .lmo-tube-caption{font-size:10px}
+.lmo-workspace .lmo-gap-tube svg{width:100%;height:auto;display:block}
+.lmo-workspace .lmo-gap-tube:not([hidden]) .lmo-tube-light{will-change:opacity}
+@media(max-width:620px),(max-width:950px) and (pointer:coarse){.lmo-workspace .lmo-gap-tube{display:none!important}}
+
+/* Refined tube artwork. Keep illumination subtle and warm; preserve authentic
+   glass reflections even when the filament is switched off. */
+.lmo-workspace .lmo-gap-tube .lmo-tube-caption{font-size:10px;letter-spacing:.18em;opacity:.80}
+.lmo-workspace .lmo-gap-tube .lmo-tube-light{will-change:opacity}
+@keyframes lmo-tube-warmth{0%,100%{opacity:calc(var(--tube-light-level)*.91)}36%{opacity:var(--tube-light-level)}62%{opacity:calc(var(--tube-light-level)*.96)}}
