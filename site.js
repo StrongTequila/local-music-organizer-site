@@ -2,75 +2,75 @@
   "use strict";
 
   const screenshots = [
-    ["1-settings.jpg", "Setup — folders, saved access, offline-warning and notification controls"],
-    ["1.2-settings.jpg", "Setup — notifications, Automatic Library Index, saved index and diagnostics"],
-    ["2-library-dashboard.jpg", "Library Dashboard — scan depth, Library Index and technical categories"],
-    ["3-library-dashboard-result.jpg", "Library Dashboard — overview results and category filters"],
-    ["3.1-library-dashboard-result.jpg", "Library Dashboard — review a filtered result"],
-    ["3.2-library-dashboard-result.jpg", "Library Dashboard — Cloud / no local path result"],
-    ["3.3-library-dashboard-result.jpg", "Library Dashboard — Music.app info outdated and targeted refresh"],
-    ["3.4-library-dashboard-result.jpg", "Library Dashboard — Comments review and Clear Comments"],
-    ["3.5-library-dashboard-empty-artist.jpg", "Library Dashboard — Empty artist filter with the affected tracks isolated for review"],
-    ["3.6-library-dashboard-empty-artistfix.jpg", "Edit Music.app Tags — explicit metadata editor for a selected Dashboard result"],
-    ["4-library-map-result.jpg", "Library Map — repeated tracks and playlist relationships"],
-    ["5-playlist-duplicate-result.jpg", "Playlist Duplicates — repeated entries inside one playlist"],
-    ["6-playlist-duplicate-edit.jpg", "Playlist Duplicates — explicit cleanup confirmation"],
-    ["7-library-duplicates.jpg", "Library Duplicates — record groups, preferred keeper disk and playlist usage"],
-    ["7.1-library-duplicates.jpg", "Library Duplicates — KEEP/REMOVE records, guided merge and file actions"],
-    ["7.2-library-duplicates.jpg", "Library Duplicates — Batch Consolidate keeper review and confirmation"],
-    ["8-health-check.jpg", "Health Check — album completeness and numbering results"],
-    ["8.1-health-check.jpg", "Health Check — Choose Health Checks for the entire library"],
-    ["8.3-health-check.jpg", "Health Check — individual diagnostic options"],
-    ["8.6-health-check.jpg", "Health Check — selected playlist checks"],
-    ["8.5-health-check.jpg", "Health Check — physical folder checks"],
-    ["8.4-health-check.jpg", "Health Check — exact Artist — Album selection"],
-    ["8.2-health-check.jpg", "Health Check — explicit Track / Disc numbering cleanup"],
-    ["9-artwork-check.jpg", "Artwork Check — missing-cover workflow"],
-    ["10-repair-convert-format.jpg", "Repair / Convert — source and output options"],
-    ["11-repair-convert-format.jpg", "Repair / Convert — profiles, normalization and original handling"],
-    ["12-repair-convert-format.jpg", "Repair / Convert — queue and conversion status"],
-    ["12.1-repair-convert-gain.jpg", "Audio Gain — measured results and five calculation modes"],
-    ["12.2-repair-convert-gain.jpg", "Audio Gain — explicit original-file replacement confirmation"],
-    ["12.3-repair-convert-gain.jpg", "Audio Gain — verified batch results"],
-    ["13-playlist-compare.jpg", "Playlist Compare — compare two playlists"],
-    ["14-track-usage.jpg", "Track Usage — where a track is used"],
-    ["15-file-maintenance.jpg", "File Maintenance — current toolbar and scan controls"],
-    ["15.1-file-maintenance-result.jpg", "File Maintenance — hidden-tag results with exact field review"],
-    ["15.2-file-maintenance-process.jpg", "File Maintenance — dedicated M4A Encoded with (©too) review panel"],
-    ["16-repair-convert-vinyl-decklinker.jpg", "Repair / Convert — Vinyl De-click controls"],
-    ["17-quality-duplicates.jpg", "Quality Duplicates — unified matches, A/B Compare, Waveform Compare, Spectrogram Compare and Find Both"],
-    ["17.1-quality-duplicates.jpg", "A/B Duplicate Compare — overlaid line spectra for two physical versions"],
-    ["17.2-quality-duplicates.jpg", "A/B Duplicate Compare — paired spectrum bars for two physical versions"],
-    ["18-shuffle-builder.jpg", "Shuffle Builder — anti-repeat playlist rules"],
-    ["19.1-audio-inspector-more-info.jpg", "Audio Inspector — Single File, full-track measurements and frequency profile"],
-    ["19-audio-inspector-lossless.jpg", "Audio Inspector — Single File spectrogram and signal details"],
-    ["20.0.1.-audio-inspector-compare-ab.jpg", "Audio Inspector — Compare A/B: two recordings and spectrograms"],
-    ["19.1-audio-inspector-more-info2.jpg", "Audio Inspector — Compare A/B detailed measurements and frequency profile"],
-    ["20.0.2.-audio-inspector-compare-waveform.jpg", "Audio Inspector — Waveforms: shared-scale full-track A/B"],
-    ["20.1-audio-inspector-dr.jpg", "Audio Inspector — Album DR"],
-    ["20.0.3.-audio-inspector-balance.jpg", "Audio Inspector — Stereo Balance scan and correction"],
-    ["20.0.3.-audio-inspector-audiointegrity.jpg", "Audio Inspector — Audio Integrity and verified stream repair"],
-    ["21-file-search-result.jpg", "File Search — physical file results"],
-    ["22-Audio-Authenticity-Analyzer.jpg", "Audio Authenticity Analyzer — results with mini-spectra"],
-    ["24-live-spectrum-options.jpg", "ORIGINAL — Spectrum Appearance and waveform controls"],
-    ["24.1-live-spectrum-options.jpg", "ORIGINAL — Spectrum Colors customization"],
-    ["25-live-spectrum.jpg", "ORIGINAL — live spectrum and full-track waveform"],
-    ["26-live-spectrum-classic.jpg", "Live Spectrum Player — Classic skin with hardware-style analyzer controls"],
-    ["26-live-spectrum-classic-queue.jpg", "Classic Live Spectrum — Current Queue over the analyzer"],
-    ["27-live-spectrum-classic-artist.jpg", "Classic Live Spectrum — Track Card with artwork and playback metadata"],
-    ["28-live-spectrum-classic-playlist.jpg", "Classic Live Spectrum — Music.app playlist tree opened over the analyzer"],
-    ["29-mini-player.jpg", "Elektronika Mini Player — compact stereo level meters and playback controls"],
-    ["30-glass-plyer.jpg", "Glass Live Spectrum — LIVE field with Floor Glow and Glow Drop"],
-    ["30.1-glass-plyer.jpg", "Glass — alternate LIVE look"],
-    ["31-glass-plyer.jpg", "Glass Live Spectrum — LIVE field over the structural grid floor"],
-    ["32-glass-plyer.jpg", "Glass Live Spectrum — close LIVE view with a dense filled-prism field"],
-    ["33-glass-plyer.jpg", "Glass Live Spectrum — WAVE mode with recent spectrum history extending through depth"],
-    ["34-glass-plyer.jpg", "Glass Live Spectrum — WAVE mode from an oblique side view"],
-    ["35-glass-plyer.jpg", "Glass Live Spectrum — WAVE presentation with the separate Floor EQ enabled"],
-    ["36-glass-plyer.jpg", "Glass Live Spectrum — OUTLINE presentation on the structural grid"],
-    ["36.1-glass-plyer.jpg", "Glass — ROWS OUTLINE"],
-    ["37-glass-plyer.jpg", "Glass Live Spectrum — restrained LIVE presentation with transparent prism depth"]
-  ].map(([file, title]) => ({ file, title }));
+    ["1-settings.jpg", "Setup — folders, saved access, offline-warning and notification controls", 1200, 488],
+    ["1.2-settings.jpg", "Setup — notifications, Automatic Library Index, saved index and diagnostics", 1200, 494],
+    ["2-library-dashboard.jpg", "Library Dashboard — scan depth, Library Index and technical categories", 1200, 817],
+    ["3-library-dashboard-result.jpg", "Library Dashboard — overview results and category filters", 1200, 819],
+    ["3.1-library-dashboard-result.jpg", "Library Dashboard — review a filtered result", 1200, 818],
+    ["3.2-library-dashboard-result.jpg", "Library Dashboard — Cloud / no local path result", 1200, 817],
+    ["3.3-library-dashboard-result.jpg", "Library Dashboard — Music.app info outdated and targeted refresh", 1200, 819],
+    ["3.4-library-dashboard-result.jpg", "Library Dashboard — Comments review and Clear Comments", 1200, 818],
+    ["3.5-library-dashboard-empty-artist.jpg", "Library Dashboard — Empty artist filter with the affected tracks isolated for review", 1200, 677],
+    ["3.6-library-dashboard-empty-artistfix.jpg", "Edit Music.app Tags — explicit metadata editor for a selected Dashboard result", 1200, 677],
+    ["4-library-map-result.jpg", "Library Map — repeated tracks and playlist relationships", 1200, 818],
+    ["5-playlist-duplicate-result.jpg", "Playlist Duplicates — repeated entries inside one playlist", 1200, 816],
+    ["6-playlist-duplicate-edit.jpg", "Playlist Duplicates — explicit cleanup confirmation", 1200, 818],
+    ["7-library-duplicates.jpg", "Library Duplicates — record groups, preferred keeper disk and playlist usage", 1200, 705],
+    ["7.1-library-duplicates.jpg", "Library Duplicates — KEEP/REMOVE records, guided merge and file actions", 1200, 522],
+    ["7.2-library-duplicates.jpg", "Library Duplicates — Batch Consolidate keeper review and confirmation", 1200, 944],
+    ["8-health-check.jpg", "Health Check — album completeness and numbering results", 1200, 703],
+    ["8.1-health-check.jpg", "Health Check — Choose Health Checks for the entire library", 1200, 703],
+    ["8.3-health-check.jpg", "Health Check — individual diagnostic options", 1200, 914],
+    ["8.6-health-check.jpg", "Health Check — selected playlist checks", 1200, 703],
+    ["8.5-health-check.jpg", "Health Check — physical folder checks", 1200, 704],
+    ["8.4-health-check.jpg", "Health Check — exact Artist — Album selection", 1200, 703],
+    ["8.2-health-check.jpg", "Health Check — explicit Track / Disc numbering cleanup", 696, 824],
+    ["9-artwork-check.jpg", "Artwork Check — missing-cover workflow", 1200, 819],
+    ["10-repair-convert-format.jpg", "Repair / Convert — source and output options", 1200, 671],
+    ["11-repair-convert-format.jpg", "Repair / Convert — profiles, normalization and original handling", 1200, 819],
+    ["12-repair-convert-format.jpg", "Repair / Convert — queue and conversion status", 1200, 820],
+    ["12.1-repair-convert-gain.jpg", "Audio Gain — measured results and five calculation modes", 1200, 729],
+    ["12.2-repair-convert-gain.jpg", "Audio Gain — explicit original-file replacement confirmation", 1200, 729],
+    ["12.3-repair-convert-gain.jpg", "Audio Gain — verified batch results", 1200, 728],
+    ["13-playlist-compare.jpg", "Playlist Compare — compare two playlists", 1200, 816],
+    ["14-track-usage.jpg", "Track Usage — where a track is used", 1200, 816],
+    ["15-file-maintenance.jpg", "File Maintenance — current toolbar and scan controls", 1200, 689],
+    ["15.1-file-maintenance-result.jpg", "File Maintenance — hidden-tag results with exact field review", 1200, 675],
+    ["15.2-file-maintenance-process.jpg", "File Maintenance — dedicated M4A Encoded with (©too) review panel", 1200, 689],
+    ["16-repair-convert-vinyl-decklinker.jpg", "Repair / Convert — Vinyl De-click controls", 1200, 729],
+    ["17-quality-duplicates.jpg", "Quality Duplicates — unified matches, A/B Compare, Waveform Compare, Spectrogram Compare and Find Both", 1200, 707],
+    ["17.1-quality-duplicates.jpg", "A/B Duplicate Compare — overlaid line spectra for two physical versions", 1200, 732],
+    ["17.2-quality-duplicates.jpg", "A/B Duplicate Compare — paired spectrum bars for two physical versions", 1200, 732],
+    ["18-shuffle-builder.jpg", "Shuffle Builder — anti-repeat playlist rules", 1200, 816],
+    ["19.1-audio-inspector-more-info.jpg", "Audio Inspector — Single File, full-track measurements and frequency profile", 1200, 729],
+    ["19-audio-inspector-lossless.jpg", "Audio Inspector — Single File spectrogram and signal details", 1200, 729],
+    ["20.0.1.-audio-inspector-compare-ab.jpg", "Audio Inspector — Compare A/B: two recordings and spectrograms", 1200, 728],
+    ["19.1-audio-inspector-more-info2.jpg", "Audio Inspector — Compare A/B detailed measurements and frequency profile", 1200, 730],
+    ["20.0.2.-audio-inspector-compare-waveform.jpg", "Audio Inspector — Waveforms: shared-scale full-track A/B", 1200, 728],
+    ["20.1-audio-inspector-dr.jpg", "Audio Inspector — Album DR", 1200, 707],
+    ["20.0.3.-audio-inspector-balance.jpg", "Audio Inspector — Stereo Balance scan and correction", 1200, 729],
+    ["20.0.3.-audio-inspector-audiointegrity.jpg", "Audio Inspector — Audio Integrity and verified stream repair", 1200, 729],
+    ["21-file-search-result.jpg", "File Search — physical file results", 1200, 818],
+    ["22-Audio-Authenticity-Analyzer.jpg", "Audio Authenticity Analyzer — results with mini-spectra", 1200, 729],
+    ["24-live-spectrum-options.jpg", "ORIGINAL — Spectrum Appearance and waveform controls", 1200, 630],
+    ["24.1-live-spectrum-options.jpg", "ORIGINAL — Spectrum Colors customization", 1200, 652],
+    ["25-live-spectrum.jpg", "ORIGINAL — live spectrum and full-track waveform", 1200, 676],
+    ["26-live-spectrum-classic.jpg", "Live Spectrum Player — Classic skin with hardware-style analyzer controls", 1200, 676],
+    ["26-live-spectrum-classic-queue.jpg", "Classic Live Spectrum — Current Queue over the analyzer", 1200, 674],
+    ["27-live-spectrum-classic-artist.jpg", "Classic Live Spectrum — Track Card with artwork and playback metadata", 1200, 677],
+    ["28-live-spectrum-classic-playlist.jpg", "Classic Live Spectrum — Music.app playlist tree opened over the analyzer", 1200, 678],
+    ["29-mini-player.jpg", "Elektronika Mini Player — compact stereo level meters and playback controls", 1200, 325],
+    ["30-glass-plyer.jpg", "Glass Live Spectrum — LIVE field with Floor Glow and Glow Drop", 1200, 676],
+    ["30.1-glass-plyer.jpg", "Glass — alternate LIVE look", 1200, 676],
+    ["31-glass-plyer.jpg", "Glass Live Spectrum — LIVE field over the structural grid floor", 1200, 677],
+    ["32-glass-plyer.jpg", "Glass Live Spectrum — close LIVE view with a dense filled-prism field", 1200, 678],
+    ["33-glass-plyer.jpg", "Glass Live Spectrum — WAVE mode with recent spectrum history extending through depth", 1200, 677],
+    ["34-glass-plyer.jpg", "Glass Live Spectrum — WAVE mode from an oblique side view", 1200, 675],
+    ["35-glass-plyer.jpg", "Glass Live Spectrum — WAVE presentation with the separate Floor EQ enabled", 1200, 677],
+    ["36-glass-plyer.jpg", "Glass Live Spectrum — OUTLINE presentation on the structural grid", 1200, 679],
+    ["36.1-glass-plyer.jpg", "Glass — ROWS OUTLINE", 1200, 674],
+    ["37-glass-plyer.jpg", "Glass Live Spectrum — restrained LIVE presentation with transparent prism depth", 1200, 554]
+  ].map(([file, title, width, height]) => ({ file, title, width, height }));
 
   const revision = "20261123duplicates";
   const updatedShots = new Set(["17-quality-duplicates.jpg", "24-live-spectrum-options.jpg", "24.1-live-spectrum-options.jpg", "25-live-spectrum.jpg"]);
@@ -104,6 +104,8 @@
       const image = document.createElement("img");
       image.src = previewSource(item.file);
       image.alt = item.title;
+      image.width = item.width;
+      image.height = item.height;
       image.loading = index < 4 ? "eager" : "lazy";
       image.decoding = "async";
       image.addEventListener("error", () => {
@@ -130,6 +132,46 @@
     });
 
     gallery.replaceChildren(fragment);
+
+    // Keep each screenshot at its natural height. Assign each successive
+    // card to the shorter column, without reordering the DOM or modal indices.
+    // Intrinsic image dimensions reserve space before lazy images load.
+    if (typeof ResizeObserver === "function") {
+      const cards = Array.from(gallery.children);
+      const twoColumns = window.matchMedia("(min-width: 621px)");
+      let layoutFrame = 0;
+      const layoutGallery = () => {
+        layoutFrame = 0;
+        if (!twoColumns.matches) {
+          gallery.classList.remove("compact-gallery");
+          cards.forEach(card => {
+            card.style.removeProperty("grid-column");
+            card.style.removeProperty("grid-row");
+          });
+          return;
+        }
+        gallery.classList.add("compact-gallery");
+        // Measure natural card heights in one read pass before writing positions.
+        const heights = cards.map(card => Math.ceil(card.getBoundingClientRect().height));
+        const ends = [0, 0];
+        cards.forEach((card, index) => {
+          const col = ends[0] <= ends[1] ? 0 : 1;
+          const height = heights[index];
+          const row = ends[col] + 1;
+          card.style.gridColumn = String(col + 1);
+          card.style.gridRow = `${row} / span ${Math.max(1, height)}`;
+          ends[col] += height + 18;
+        });
+      };
+      const scheduleLayout = () => {
+        if (!layoutFrame) layoutFrame = requestAnimationFrame(layoutGallery);
+      };
+      const observer = new ResizeObserver(scheduleLayout);
+      cards.forEach(card => observer.observe(card));
+      window.addEventListener("resize", scheduleLayout, { passive: true });
+      twoColumns.addEventListener?.("change", scheduleLayout);
+      scheduleLayout();
+    }
   }
 
   function showImage(index) {
