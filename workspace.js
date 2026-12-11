@@ -153,10 +153,26 @@
     setLevel(level,false);knobControl.hidden=false;
     if(instrument){
       instrument.hidden=false;
-      const motion=()=>instrument.classList.toggle("lmo-vu-playing",!document.hidden && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const compact = window.matchMedia("(max-width: 620px), (max-width: 950px) and (pointer: coarse)");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const mobileSlot = document.getElementById("lmo-mobile-brightness-slot");
+      const motion=()=>instrument.classList.toggle("lmo-vu-playing",!compact.matches && !document.hidden && !reduced.matches);
+      const adaptInstrument=()=>{
+        if (compact.matches && mobileSlot) {
+          mobileSlot.appendChild(knobControl);
+          mobileSlot.hidden=false;
+          instrument.hidden=true;
+        } else {
+          instrument.appendChild(knobControl);
+          if (mobileSlot) mobileSlot.hidden=true;
+          instrument.hidden=false;
+        }
+        motion();
+      };
       document.addEventListener("visibilitychange",motion);
-      window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change",motion);
-      motion();
+      reduced.addEventListener?.("change",motion);
+      compact.addEventListener?.("change",adaptInstrument);
+      adaptInstrument();
     }
   }
 })();
