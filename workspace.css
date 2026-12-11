@@ -489,3 +489,10 @@ body.lmo-workspace{--tube-light-level:.62}
  .lmo-retro-panel{position:static}
  .lmo-workspace [id]{scroll-margin-top:calc(var(--lmo-toolbar-height,100px) + 12px)}
 }
+
+/* Devoom-inspired electrode lattice inside full glass capsules. */
+@media(min-width:1800px){#lmo-clock-top-slot{flex-basis:395px}}
+.lmo-nx-active{filter:brightness(calc(.8 + var(--tube-light-level,.62)*.55))}
+.lmo-retro-eye svg{height:auto;max-height:78px;overflow:visible}
+@media(min-width:1500px){.lmo-retro-panel{grid-template-columns:minmax(0,1fr) 210px}}
+@media(min-width:1800px){.lmo-retro-panel{grid-template-columns:minmax(0,1fr) 235px}}

@@ -182,8 +182,8 @@
         const sc=document.scrollingElement;
         const total=Math.max(0,sc.scrollHeight-sc.clientHeight);
         const fraction=total>0?Math.max(0,Math.min(1,sc.scrollTop/total)):1;
-        const width=12+53*fraction;
-        eyeLeft.setAttribute("width",width.toFixed(2));eyeRight.setAttribute("width",width.toFixed(2));eyeRight.setAttribute("x",(160-width).toFixed(2));
+        const width=12+65*fraction;
+        eyeLeft.setAttribute("width",width.toFixed(2));eyeRight.setAttribute("width",width.toFixed(2));eyeRight.setAttribute("x",(187-width).toFixed(2));
         percent.textContent=Math.round(fraction*100)+"%";
       }
       function scheduleProgress(){if(!progressFrame&&!document.hidden)progressFrame=requestAnimationFrame(updateProgress);}
