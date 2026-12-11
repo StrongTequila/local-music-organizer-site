@@ -372,3 +372,7 @@ body.lmo-workspace{--tube-light-level:.62}
 .lmo-workspace .lmo-gap-tube .lmo-tube-caption{font-size:10px;letter-spacing:.18em;opacity:.80}
 .lmo-workspace .lmo-gap-tube .lmo-tube-light{will-change:opacity}
 @keyframes lmo-tube-warmth{0%,100%{opacity:calc(var(--tube-light-level)*.91)}36%{opacity:var(--tube-light-level)}62%{opacity:calc(var(--tube-light-level)*.96)}}
+
+/* The hero and demo use the same measured gap system. Gallery lamp is a
+   sibling of the masonry gallery, never a member of its screenshot columns. */
+.lmo-workspace #screenshots .lmo-gap-tube{z-index:1}

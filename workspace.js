@@ -92,69 +92,121 @@
   if(!show(location.hash,{scroll:!!location.hash}))show("#overview");
   updateMenu();
 
-  // Fill only existing unused space below the shorter of two columns.
-  // The lamps are absolutely positioned; they never influence grid sizing.
+  // Lamps occupy actual measured unused space, including the hero, demo,
+  // and the uneven bottom of the screenshot columns. They never add height.
   const tubeSlots=[];
   const tubeCompact=window.matchMedia("(max-width: 620px), (max-width: 950px) and (pointer: coarse)");
-  const patternNames=["power","triode"];
+  function addTube(view,host,area,columns,name,gallery=false){
+    const template=document.getElementById("lmo-tube-pattern-"+name);
+    if(!template)return;
+    const lamp=template.content.firstElementChild.cloneNode(true);
+    const prefix="tube-pattern-"+name+"-";
+    const unique="tube-gap-"+tubeSlots.length+"-";
+    lamp.querySelectorAll("*").forEach(e=>{
+      for(const attr of Array.from(e.attributes)){
+        if(attr.value.includes(prefix))e.setAttribute(attr.name,attr.value.split(prefix).join(unique));
+      }
+    });
+    lamp.classList.add("lmo-gap-tube");lamp.hidden=true;
+    host.classList.add("lmo-tube-gap-host");
+    host.appendChild(lamp);
+    tubeSlots.push({view,host,area,columns,lamp,gallery});
+  }
   views.forEach((view,viewIndex)=>{
-    Array.from(view.querySelectorAll(".split")).forEach((grid,gridIndex)=>{
+    Array.from(view.querySelectorAll(".split,.hero-grid,.lmo-demo-layout")).forEach((grid,gridIndex)=>{
       const columns=Array.from(grid.children);
       if(columns.length!==2)return;
-      const name=patternNames[(viewIndex+gridIndex)%2];
-      const template=document.getElementById("lmo-tube-pattern-"+name);
-      if(!template)return;
-      const lamp=template.content.firstElementChild.cloneNode(true);
-      const prefix="tube-pattern-"+name+"-";
-      const unique="tube-gap-"+viewIndex+"-"+gridIndex+"-";
-      lamp.querySelectorAll("*").forEach(e=>{
-        for(const attr of Array.from(e.attributes)){
-          if(attr.value.includes(prefix))e.setAttribute(attr.name,attr.value.split(prefix).join(unique));
-        }
-      });
-      lamp.classList.add("lmo-gap-tube");lamp.hidden=true;
-      grid.classList.add("lmo-tube-gap-host");grid.appendChild(lamp);
-      tubeSlots.push({view,grid,columns,lamp});
+      addTube(view,grid,grid,columns,(viewIndex+gridIndex)%2===0?"power":"triode");
     });
   });
+  // Keep the lamp outside the multicolumn container so it cannot alter the
+  // browser's column balancing, gallery pagination or modal image indices.
+  const gallery=document.getElementById("gallery");
+  if(gallery&&gallery.parentElement){
+    const view=gallery.closest("section[data-workspace-view]");
+    if(view)addTube(view,gallery.parentElement,gallery,[],"power",true);
+  }
   const tubeButtons=tubeSlots.map(slot=>slot.lamp);
+  function availableGaps(slot){
+    const rect=slot.area.getBoundingClientRect();
+    if(rect.width<1||rect.height<1)return [];
+    if(slot.gallery){
+      const visibleCards=Array.from(slot.area.querySelectorAll(".shot:not([hidden])"));
+      // Only six visible thumbnails (three on phones) are loaded eagerly.
+      // A not-yet-loaded image must never be mistaken for an empty area.
+      const images=visibleCards.flatMap(card=>Array.from(card.querySelectorAll("img")));
+      images.forEach(img=>{if(img.loading!=="eager")img.loading="eager";});
+      if(images.some(img=>!img.complete||!img.naturalWidth))return [];
+      const cards=visibleCards.map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
+      const columns=[];
+      for(const card of cards){
+        let col=columns.find(c=>Math.abs(c.left-card.left)<2);
+        if(!col){col={left:card.left,right:card.right,bottom:card.bottom};columns.push(col);}
+        else {col.right=Math.max(col.right,card.right);col.bottom=Math.max(col.bottom,card.bottom);}
+      }
+      if(columns.length<2)return [];
+      return columns.map(c=>({left:c.left,right:c.right,top:c.bottom,bottom:rect.bottom}));
+    }
+    const a=slot.columns[0].getBoundingClientRect(),b=slot.columns[1].getBoundingClientRect();
+    if(a.width<1||b.width<1||a.right>b.left+1||Math.abs(a.top-b.top)>12)return [];
+    const shorter=a.bottom<b.bottom?a:b;
+    return [{left:shorter.left,right:shorter.right,top:shorter.bottom,bottom:rect.bottom}];
+  }
   function layoutTubes(){
     const best=new Map();
     for(const slot of tubeSlots){
-      const {view,grid,columns,lamp}=slot;
-      if(view.hidden||tubeCompact.matches){lamp.hidden=true;continue;}
-      const rect=grid.getBoundingClientRect();
-      const a=columns[0].getBoundingClientRect(),b=columns[1].getBoundingClientRect();
-      // Reject stacked layouts, uneven starts, and grids without a real gap.
-      if(!rect.width||a.right>b.left+1||Math.abs(a.top-b.top)>12){lamp.hidden=true;continue;}
-      const shorter=a.bottom<b.bottom?a:b;
-      const gap=rect.bottom-shorter.bottom;
-      const width=Math.floor(Math.min(620,shorter.width*.94,(gap-28)*.72));
-      if(width<150){lamp.hidden=true;continue;}
-      const existing=best.get(view);
-      if(!existing||width>existing.width)best.set(view,{slot,width,rect,shorter,gap});
+      if(slot.view.hidden||tubeCompact.matches)continue;
+      for(const gap of availableGaps(slot)){
+        const h=gap.bottom-gap.top,w=gap.right-gap.left;
+        const width=Math.floor(Math.min(620,w-20,(h-30)*.72));
+        if(width<150)continue;
+        const existing=best.get(slot.view);
+        if(!existing||width>existing.width)best.set(slot.view,{slot,width,gap});
+      }
     }
-    // At most one lamp per section, using its largest available gap.
     for(const slot of tubeSlots){
-      const chosen=best.get(slot.view);
-      if(!chosen||chosen.slot!==slot){slot.lamp.hidden=true;continue;}
-      const {width,rect,shorter,gap}=chosen;
-      const lamp=slot.lamp;
-      const height=width*160/120+15;
+      const chosen=best.get(slot.view),lamp=slot.lamp;
+      if(!chosen||chosen.slot!==slot){lamp.hidden=true;continue;}
+      const {width,gap}=chosen;
+      const host=slot.host.getBoundingClientRect();
+      const height=width*4/3+15;
       lamp.style.width=width+"px";
-      lamp.style.left=(shorter.left-rect.left+(shorter.width-width)/2)+"px";
-      lamp.style.top=(shorter.bottom-rect.top+Math.max(8,Math.min(24,(gap-height)/2)))+"px";
+      lamp.style.left=(gap.left-host.left+(gap.right-gap.left-width)/2)+"px";
+      lamp.style.top=(gap.top-host.top+Math.max(8,Math.min(24,(gap.bottom-gap.top-height)/2)))+"px";
       lamp.hidden=false;
+      // Final guard against actual browser layout (font changes, fragments,
+      // video aspect ratio, mobile rotation, or CSS overrides).
+      const box=lamp.getBoundingClientRect();
+      const occupied=slot.gallery?Array.from(slot.area.querySelectorAll(".shot:not([hidden])")):slot.columns;
+      const overlaps=occupied.some(e=>{
+        const r=e.getBoundingClientRect();
+        return Math.min(box.right,r.right)-Math.max(box.left,r.left)>1 &&
+               Math.min(box.bottom,r.bottom)-Math.max(box.top,r.top)>1;
+      });
+      if(overlaps||box.left<gap.left-1||box.right>gap.right+1||box.top<gap.top+7||box.bottom>gap.bottom-1)lamp.hidden=true;
     }
   }
-  // ResizeObserver runs before paint; no extra frame with stale geometry.
   function scheduleTubes(){layoutTubes();}
   if(typeof ResizeObserver!=="undefined"){
     const observer=new ResizeObserver(scheduleTubes);
-    tubeSlots.forEach(({grid,columns})=>{observer.observe(grid);columns.forEach(e=>observer.observe(e));});
+    tubeSlots.forEach(({area,columns,gallery})=>{
+      observer.observe(area);
+      columns.forEach(e=>observer.observe(e));
+      if(gallery)area.querySelectorAll(".shot").forEach(e=>observer.observe(e));
+    });
   }
   const routeObserver=new MutationObserver(scheduleTubes);
   views.forEach(view=>routeObserver.observe(view,{attributes:true,attributeFilter:["hidden"]}));
+  if(gallery)gallery.querySelectorAll(".shot").forEach(card=>routeObserver.observe(card,{attributes:true,attributeFilter:["hidden"]}));
+  // Gallery pagination can rebalance columns without resizing individual
+  // cards. Hide the decoration until the new column geometry is committed.
+  const galleryView=gallery?.closest("section");
+  if(galleryView)galleryView.addEventListener("click",event=>{
+    if(!event.target.closest("#gallery-controls button,#gallery-bottom button"))return;
+    tubeSlots.filter(slot=>slot.gallery).forEach(slot=>slot.lamp.hidden=true);
+    requestAnimationFrame(()=>requestAnimationFrame(scheduleTubes));
+  });
+
   window.addEventListener("resize",scheduleTubes,{passive:true});
   tubeCompact.addEventListener?.("change",scheduleTubes);
   document.fonts?.ready.then(scheduleTubes);
