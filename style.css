@@ -211,12 +211,21 @@ body::before {
 /* Inline visual references: retain the original text layout and make links recognizable. */
 a.screenshot-link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.17em;cursor:zoom-in}a.screenshot-link:hover,a.screenshot-link:focus-visible{color:var(--blue)}
 
-/* Screenshot gallery: natural card heights, no stretched empty panels. */
-#gallery.gallery{align-items:start}
-@media(min-width:621px){
-  #gallery.gallery.compact-gallery{grid-auto-rows:1px;row-gap:0;column-gap:18px}
-  #gallery.gallery.compact-gallery>.shot{align-self:start;min-width:0}
+/* Natural-height screenshot cards in ordinary document flow.
+   CSS multicolumn layout avoids implicit grid row limits in Firefox. */
+#gallery.gallery {
+  display: block;
+  column-count: 2;
+  column-gap: 18px;
 }
-@media(max-width:620px){
-  #gallery.gallery>.shot{grid-row:auto!important;grid-column:auto!important}
+#gallery.gallery > .shot {
+  display: inline-block;
+  vertical-align: top;
+  width: 100%;
+  margin: 0 0 18px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+@media (max-width: 620px) {
+  #gallery.gallery { column-count: 1; }
 }

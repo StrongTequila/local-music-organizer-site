@@ -133,45 +133,7 @@
 
     gallery.replaceChildren(fragment);
 
-    // Keep each screenshot at its natural height. Assign each successive
-    // card to the shorter column, without reordering the DOM or modal indices.
-    // Intrinsic image dimensions reserve space before lazy images load.
-    if (typeof ResizeObserver === "function") {
-      const cards = Array.from(gallery.children);
-      const twoColumns = window.matchMedia("(min-width: 621px)");
-      let layoutFrame = 0;
-      const layoutGallery = () => {
-        layoutFrame = 0;
-        if (!twoColumns.matches) {
-          gallery.classList.remove("compact-gallery");
-          cards.forEach(card => {
-            card.style.removeProperty("grid-column");
-            card.style.removeProperty("grid-row");
-          });
-          return;
-        }
-        gallery.classList.add("compact-gallery");
-        // Measure natural card heights in one read pass before writing positions.
-        const heights = cards.map(card => Math.ceil(card.getBoundingClientRect().height));
-        const ends = [0, 0];
-        cards.forEach((card, index) => {
-          const col = ends[0] <= ends[1] ? 0 : 1;
-          const height = heights[index];
-          const row = ends[col] + 1;
-          card.style.gridColumn = String(col + 1);
-          card.style.gridRow = `${row} / span ${Math.max(1, height)}`;
-          ends[col] += height + 18;
-        });
-      };
-      const scheduleLayout = () => {
-        if (!layoutFrame) layoutFrame = requestAnimationFrame(layoutGallery);
-      };
-      const observer = new ResizeObserver(scheduleLayout);
-      cards.forEach(card => observer.observe(card));
-      window.addEventListener("resize", scheduleLayout, { passive: true });
-      twoColumns.addEventListener?.("change", scheduleLayout);
-      scheduleLayout();
-    }
+
   }
 
   function showImage(index) {
