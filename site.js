@@ -132,6 +132,70 @@
     });
 
     gallery.replaceChildren(fragment);
+    // A small, topic-filtered gallery replaces the long 68-card stream.
+    // All cards retain their original DOM indices and full-resolution links.
+    const controls = document.getElementById("gallery-controls");
+    const filters = document.getElementById("gallery-filters");
+    const previous = document.getElementById("gallery-prev");
+    const next = document.getElementById("gallery-next");
+    const status = document.getElementById("gallery-status");
+    if (controls && filters && previous && next && status) {
+      const cards = Array.from(gallery.children);
+      const range = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);
+      const groups = [
+        ["All screenshots", range(0,67)],
+        ["Library & Setup", range(0,10)],
+        ["Duplicates", [...range(11,15), ...range(36,38)]],
+        ["Health & Artwork", range(16,23)],
+        ["Convert & Maintenance", [...range(24,29), ...range(32,35)]],
+        ["Playlists & File Search", [30,31,39,48]],
+        ["Audio Inspector", [...range(40,47),49]],
+        ["Players", range(50,67)]
+      ];
+      const small = window.matchMedia("(max-width: 620px)");
+      let pageSize = small.matches ? 3 : 6;
+      let group = 0, page = 0;
+      const bottom = document.getElementById("gallery-bottom");
+      const bottomPrev = document.getElementById("gallery-bottom-prev");
+      const bottomNext = document.getElementById("gallery-bottom-next");
+      const bottomStatus = document.getElementById("gallery-bottom-status");
+      const buttons = [];
+      const render = () => {
+        const indices = groups[group][1];
+        const shown = new Set(indices.slice(page * pageSize, (page+1)*pageSize));
+        cards.forEach((card,i) => { card.hidden = !shown.has(i); });
+        buttons.forEach((button,i) => button.setAttribute("aria-pressed", String(i===group)));
+        previous.disabled = page===0;
+        next.disabled = (page+1)*pageSize>=indices.length;
+        status.textContent = (page*pageSize+1)+"–"+Math.min((page+1)*pageSize,indices.length)+" of "+indices.length+" screenshots";
+        if (bottomPrev && bottomNext && bottomStatus) {
+          bottomPrev.disabled=previous.disabled; bottomNext.disabled=next.disabled;
+          bottomStatus.textContent=status.textContent;
+        }
+      };
+      groups.forEach(([label],i) => {
+        const button = document.createElement("button");
+        button.type = "button"; button.textContent = label;
+        button.addEventListener("click", () => { group=i; page=0; render(); });
+        buttons.push(button); filters.appendChild(button);
+      });
+      previous.addEventListener("click",()=>{if(page>0){page--;render();}});
+      next.addEventListener("click",()=>{if((page+1)*pageSize<groups[group][1].length){page++;render();}});
+      const pageFromBottom=direction=>{
+        if(direction<0&&page>0)page--;
+        else if(direction>0&&(page+1)*pageSize<groups[group][1].length)page++;
+        else return;
+        render(); controls.scrollIntoView({block:"start",behavior:"instant"});
+      };
+      bottomPrev?.addEventListener("click",()=>pageFromBottom(-1));
+      bottomNext?.addEventListener("click",()=>pageFromBottom(1));
+      small.addEventListener?.("change",()=>{
+        const first=page*pageSize;pageSize=small.matches?3:6;page=Math.floor(first/pageSize);render();
+      });
+      controls.hidden=false; if(bottom)bottom.hidden=false; render();
+    }
+
+
 
 
   }
