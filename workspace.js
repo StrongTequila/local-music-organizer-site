@@ -92,6 +92,25 @@
   if(!show(location.hash,{scroll:!!location.hash}))show("#overview");
   updateMenu();
 
+  const tubeButtons=Array.from(document.querySelectorAll("[data-tube-light]"));
+  const tubeStorage="lmo-site-tube-light-v1";
+  let tubesOn=true;
+  try{tubesOn=localStorage.getItem(tubeStorage)!=="off";}catch(_){}
+  const setTubes=(on,save=true)=>{
+    tubesOn=on;
+    body.classList.toggle("lmo-tubes-off",!on);
+    tubeButtons.forEach(button=>{
+      button.setAttribute("aria-pressed",String(on));
+      button.querySelector(".lmo-tube-status").textContent=on?"ON":"OFF";
+    });
+    if(save)try{localStorage.setItem(tubeStorage,on?"on":"off");}catch(_){}
+  };
+  tubeButtons.forEach(button=>button.addEventListener("click",()=>setTubes(!tubesOn)));
+  setTubes(tubesOn,false);
+  const tubeVisibility=()=>body.classList.toggle("lmo-tubes-inactive",document.hidden);
+  document.addEventListener("visibilitychange",tubeVisibility);
+  tubeVisibility();
+
   const knob=document.getElementById("lmo-brightness-knob");
   const knobControl=document.getElementById("lmo-brightness-control");
   const knobValue=document.getElementById("lmo-brightness-value");
@@ -127,6 +146,7 @@
     const rgb=a=>"rgb("+a.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(",")+")";
     const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
     function applyTone(){
+      body.style.setProperty("--tube-light-level",String(.24+.76*level/100));
       const p=presets[tone.preset],t=level/50;
       const low=tone.low/100,mid=tone.mid/100,high=tone.high/100;
       const warm=low*12+p.temp*5;

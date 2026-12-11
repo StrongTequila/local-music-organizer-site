@@ -336,3 +336,24 @@ body.lmo-workspace {
  .lmo-instrument .lmo-brightness-label{display:none}
  .lmo-toolbar-guide{display:none}
 }
+
+/* Glass vacuum tubes — actual vector glass, metal plates, grids and glowing
+   filaments. No audio processing, no media filters, no downloaded assets. */
+body.lmo-workspace{--tube-light-level:.62}
+.lmo-tube-header{display:grid;grid-template-columns:minmax(0,1fr) 106px;align-items:center;gap:clamp(16px,2.4vw,38px)}
+.lmo-tube-copy{min-width:0}
+.lmo-tube{appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:106px;min-width:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--tone-muted);font:500 9px/1.2 "IBM Plex Sans",sans-serif;cursor:pointer;align-self:start;isolation:isolate}
+.lmo-tube svg{display:block;width:100%;height:auto;overflow:visible}
+.lmo-tube-caption{display:flex;align-items:center;gap:5px;letter-spacing:.1em;margin-top:1px}
+.lmo-tube-status{color:#ffc178}
+.lmo-tube-light{opacity:var(--tube-light-level);animation:lmo-tube-warmth 4.7s ease-in-out infinite alternate;transform-origin:60px 80px}
+@keyframes lmo-tube-warmth{0%,100%{opacity:calc(var(--tube-light-level)*.84)}36%{opacity:var(--tube-light-level)}62%{opacity:calc(var(--tube-light-level)*.91)}}
+.lmo-tubes-off .lmo-tube-light{opacity:0!important;animation:none!important}
+.lmo-tubes-off .lmo-tube-status{color:var(--tone-muted)}
+.lmo-tubes-inactive .lmo-tube-light{animation-play-state:paused}
+.lmo-tube:hover .lmo-tube-caption{text-decoration:underline;text-underline-offset:3px}
+.lmo-tube:focus-visible{outline:2px solid var(--tone-accent);outline-offset:4px}
+@media(min-width:1800px){.lmo-tube-header{grid-template-columns:minmax(0,1fr) 126px}.lmo-tube{width:126px}}
+@media(max-width:900px){.lmo-tube-header{grid-template-columns:minmax(0,1fr) 82px;gap:14px}.lmo-tube{width:82px}}
+@media(max-width:620px),(max-width:950px) and (pointer:coarse){.lmo-tube-header{display:block}.lmo-tube{display:none}.lmo-tube-light{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.lmo-tube-light{animation:none!important}}
