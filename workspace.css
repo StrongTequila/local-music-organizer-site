@@ -504,3 +504,25 @@ body.lmo-workspace{--tube-light-level:.62}
 @media(min-width:1101px) and (max-width:1499px){.lmo-retro-panel{grid-template-columns:minmax(0,1fr) 135px 277.5px}}
 @media(min-width:901px) and (max-width:1100px){.lmo-retro-panel{grid-template-columns:minmax(0,1fr) 266.4px}}
 @media(max-width:900px),(max-width:950px) and (pointer:coarse){.lmo-retro-panel{grid-template-columns:minmax(0,1fr)}}
+
+/* Full-resolution application screenshots: preserve intrinsic aspect ratio,
+   never squeeze a wide image into a viewport-height box. No upscaling of
+   small native captures; large captures fill the available content width. */
+.lmo-workspace .media-preview img,
+.lmo-workspace .mini-preview img,
+.lmo-workspace .lmo-overview-image img {
+  display:block;
+  width:auto;
+  max-width:100%;
+  height:auto;
+  max-height:none;
+  aspect-ratio:auto;
+  object-fit:contain;
+  margin-inline:auto;
+}
+.lmo-workspace #gallery .shot-button img {
+  height:auto;
+  max-height:none;
+  aspect-ratio:auto;
+  object-fit:contain;
+}

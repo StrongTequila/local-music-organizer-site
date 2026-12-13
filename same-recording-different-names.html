@@ -23,7 +23,7 @@
 .fingerprint-video-player{position:relative;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line);border-radius:16px;background:#101018}
 .fingerprint-video-player iframe{display:block;position:absolute;inset:0;width:100%;height:100%;border:0}
 .fingerprint-video-play{display:block;position:relative;width:100%;height:100%;padding:0;border:0;background:#101018;color:#fff;cursor:pointer;text-align:center}
-.fingerprint-video-play img{display:block;width:100%;height:100%;object-fit:cover;opacity:.68}
+.fingerprint-video-play img{display:block;width:100%;height:100%;object-fit:contain;opacity:.68}
 .fingerprint-video-play::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(6,7,13,.80));pointer-events:none}
 .fingerprint-video-play-symbol{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:78px;height:78px;padding-left:4px;border-radius:50%;font-size:29px;background:linear-gradient(135deg,var(--accent),var(--blue));border:1px solid rgba(255,255,255,.45);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .fingerprint-video-play-label{position:absolute;z-index:1;bottom:17px;left:16px;right:16px;font-weight:750;text-shadow:0 2px 8px #000}
@@ -51,7 +51,7 @@
 <p>Watch a demonstration of Quality Duplicates finding matching recordings with different names and locating their physical files in Finder. The video was recorded with an earlier implementation; the current release leaves Finder window arrangement to macOS.</p>
 <div class="fingerprint-video-player" id="fingerprint-video-player">
 <button class="fingerprint-video-play" type="button" id="fingerprint-video-play" aria-label="Play the Audio Fingerprinting demonstration">
-<img src="screenshots/17-quality-duplicates.jpg?v=20261210audio" srcset="screenshots/thumbs/17-quality-duplicates.jpg?v=20261210audio 1200w, screenshots/17-quality-duplicates.jpg?v=20261210audio 4376w" sizes="auto, 100vw" alt="Quality Duplicates analysis comparing matching audio recordings" loading="lazy" decoding="async" width="1200" height="665">
+<img src="screenshots/17-quality-duplicates.jpg?v=20261210audio" alt="Quality Duplicates analysis comparing matching audio recordings" decoding="async" width="4376" height="2578" loading="eager">
 <span class="fingerprint-video-play-symbol" aria-hidden="true">▶</span>
 <span class="fingerprint-video-play-label">Play Audio Fingerprinting demonstration (2:24)</span>
 </button>
@@ -69,7 +69,7 @@
 <p>Quality Duplicates flagged the pair as having the same acoustic fingerprint. Yet their filenames, descriptions and folder locations were different. They had never looked like an obvious duplicate pair when I browsed the library by name.</p>
 <figure>
 <a href="screenshots/quality-duplicates-christin-stark-match.jpg" target="_blank" rel="noopener" aria-label="Open the full-resolution screenshot of the two matching Christin Stark recordings">
-<img class="guide-screenshot" src="screenshots/quality-duplicates-christin-stark-match.jpg" alt="Quality Duplicates identifies Christin Stark - Sag wann - Fox Mix and Christin Stark - Sag wann as an acoustic match in two separate folders" loading="lazy" decoding="async" width="2048" height="238">
+<img class="guide-screenshot" src="screenshots/quality-duplicates-christin-stark-match.jpg" alt="Quality Duplicates identifies Christin Stark - Sag wann - Fox Mix and Christin Stark - Sag wann as an acoustic match in two separate folders" decoding="async" width="2048" height="238" loading="eager">
 </a>
 <figcaption class="guide-caption">Quality Duplicates finds an acoustic match despite different filenames and folder paths. Click the image for full size.</figcaption>
 </figure>
