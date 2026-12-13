@@ -100,7 +100,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "shot-button";
-      button.setAttribute("aria-label", `Enlarge screenshot: ${item.title}`);
+      button.setAttribute("aria-label", `Open full size: ${item.title}`);
 
       const image = document.createElement("img");
       image.alt = item.title;
@@ -113,7 +113,7 @@
       const zoomHint = document.createElement("span");
       zoomHint.className = "zoom-hint";
       zoomHint.setAttribute("aria-hidden", "true");
-      zoomHint.textContent = "Enlarge";
+      zoomHint.textContent = "Open full size";
 
       button.append(image, zoomHint);
       button.addEventListener("click", () => openModal(index, button));
@@ -122,7 +122,7 @@
       const title = document.createElement("strong");
       title.textContent = item.title;
       const note = document.createElement("span");
-      note.textContent = "Click to view full size";
+      note.textContent = "Open full size";
       caption.append(title, note);
 
       figure.append(button, caption);
