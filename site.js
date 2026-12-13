@@ -77,7 +77,20 @@
   const release298Shots = new Set(["8-health-check.jpg", "8.1-health-check.jpg", "12.1-repair-convert-gain.jpg", "12.2-repair-convert-gain.jpg", "12.3-repair-convert-gain.jpg", "22-Audio-Authenticity-Analyzer.jpg"]);
   const audioWorkflowShots = new Set(["12.1-repair-convert-gain.jpg", "12.2-repair-convert-gain.jpg", "12.3-repair-convert-gain.jpg", "16-repair-convert-vinyl-decklinker.jpg", "17-quality-duplicates.jpg", "19-audio-inspector-lossless.jpg", "19.1-audio-inspector-more-info.jpg", "19.1-audio-inspector-more-info2.jpg", "20.0.1.-audio-inspector-compare-ab.jpg", "20.0.2.-audio-inspector-compare-waveform.jpg", "20.0.3.-audio-inspector-audiointegrity.jpg", "20.0.3.-audio-inspector-balance.jpg", "20.1-audio-inspector-dr.jpg", "22-Audio-Authenticity-Analyzer.jpg"]);
   const assetSuffix = file => `?v=${audioWorkflowShots.has(file) ? "20261210audio" : /^8(?:\.[1-6])?-health-check\.jpg$/.test(file) ? "20261206health" : file === "1.1-settings.jpg" ? "20261204audit" : release298Shots.has(file) ? "20261204r298" : updatedShots.has(file) ? "20261127r061" : revision}`;
-  const previewSource = file => `screenshots/thumbs/${file}${assetSuffix(file)}`;
+  // Actual pixel dimensions, not CSS display sizes. Keep small previews
+  // inexpensive, but let high-DPI and large viewports select the full file.
+  const imageWidths = {"1-settings.jpg":[1200,3274],"1.1-settings.jpg":[1200,3450],"1.2-settings.jpg":[1200,3286],"10-repair-convert-format.jpg":[1200,4432],"11-repair-convert-format.jpg":[1200,3600],"12-repair-convert-format.jpg":[1200,3596],"12.1-repair-convert-gain.jpg":[1200,4380],"12.2-repair-convert-gain.jpg":[1200,4378],"12.3-repair-convert-gain.jpg":[1200,4380],"13-playlist-compare.jpg":[1200,3606],"14-track-usage.jpg":[1200,3602],"15-file-maintenance.jpg":[1200,4638],"15.1-file-maintenance-result.jpg":[1200,4426],"15.2-file-maintenance-process.jpg":[1200,4638],"16-repair-convert-vinyl-decklinker.jpg":[1200,4380],"17-quality-duplicates.jpg":[1200,4376],"17.1-quality-duplicates.jpg":[1200,3404],"17.2-quality-duplicates.jpg":[1200,3406],"18-shuffle-builder.jpg":[1200,3604],"19-audio-inspector-lossless.jpg":[1200,4380],"19.1-audio-inspector-more-info.jpg":[1200,4380],"19.1-audio-inspector-more-info2.jpg":[1200,4378],"2-library-dashboard.jpg":[1200,3604],"20.0.1.-audio-inspector-compare-ab.jpg":[1200,4380],"20.0.2.-audio-inspector-compare-waveform.jpg":[1200,4380],"20.0.3.-audio-inspector-audiointegrity.jpg":[1200,4380],"20.0.3.-audio-inspector-balance.jpg":[1200,4380],"20.1-audio-inspector-dr.jpg":[1200,4378],"21-file-search-result.jpg":[1200,3600],"22-Audio-Authenticity-Analyzer.jpg":[1200,4380],"24-live-spectrum-options.jpg":[1200,4308],"24.1-live-spectrum-options.jpg":[1200,4160],"25-live-spectrum.jpg":[1200,4002],"26-live-spectrum-classic-queue.jpg":[1200,4200],"26-live-spectrum-classic.jpg":[1200,4202],"27-live-spectrum-classic-artist.jpg":[1200,4196],"28-live-spectrum-classic-playlist.jpg":[1200,4198],"29-mini-player.jpg":[1200,1728],"3-library-dashboard-result.jpg":[1200,3600],"3.1-library-dashboard-result.jpg":[1200,3600],"3.2-library-dashboard-result.jpg":[1200,3600],"3.3-library-dashboard-result.jpg":[1200,3600],"3.4-library-dashboard-result.jpg":[1200,3598],"3.5-library-dashboard-empty-artist.jpg":[1200,4352],"3.6-library-dashboard-empty-artistfix.jpg":[1200,4354],"30-glass-plyer.jpg":[1200,4736],"30.1-glass-plyer.jpg":[1200,4558],"31-glass-plyer.jpg":[1200,4552],"32-glass-plyer.jpg":[1200,4732],"33-glass-plyer.jpg":[1200,4736],"34-glass-plyer.jpg":[1200,4742],"35-glass-plyer.jpg":[1200,4552],"36-glass-plyer.jpg":[1200,4542],"36.1-glass-plyer.jpg":[1200,4742],"37-glass-plyer.jpg":[1200,1416],"4-library-map-result.jpg":[1200,3598],"5-playlist-duplicate-result.jpg":[1200,3606],"6-playlist-duplicate-edit.jpg":[1200,3604],"7-library-duplicates.jpg":[1200,4544],"7.1-library-duplicates.jpg":[1200,4056],"7.2-library-duplicates.jpg":[1200,1894],"8-health-check.jpg":[1200,4542],"8.1-health-check.jpg":[1200,4540],"8.2-health-check.jpg":[696,696],"8.3-health-check.jpg":[1200,1946],"8.4-health-check.jpg":[1200,4542],"8.5-health-check.jpg":[1200,4544],"8.6-health-check.jpg":[1200,4546],"9-artwork-check.jpg":[1200,3602],"quality-duplicates-christin-stark-match.jpg":[1200,2048],"quality-duplicates-find-both-finder.jpg":[1200,2048]};
+  const fullSource = file => "screenshots/" + file + assetSuffix(file);
+  const previewSource = file => "screenshots/thumbs/" + file + assetSuffix(file);
+  function setResponsiveScreenshot(image, file, sizes) {
+    const [thumbWidth, fullWidth] = imageWidths[file] || [0, 0];
+    const full = fullSource(file);
+    image.sizes = sizes;
+    image.srcset = thumbWidth > 0 && fullWidth > thumbWidth
+      ? previewSource(file) + " " + thumbWidth + "w, " + full + " " + fullWidth + "w"
+      : "";
+    image.src = full;
+  }
   const gallery = document.getElementById("gallery");
   const modal = document.getElementById("modal");
   const modalImage = document.getElementById("modalImage");
@@ -102,14 +115,17 @@
       button.setAttribute("aria-label", `Enlarge screenshot: ${item.title}`);
 
       const image = document.createElement("img");
-      image.src = previewSource(item.file);
       image.alt = item.title;
       image.width = item.width;
       image.height = item.height;
       image.loading = index < 4 ? "eager" : "lazy";
       image.decoding = "async";
+      setResponsiveScreenshot(image, item.file, image.loading === "lazy"
+        ? "auto, (max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+        : "(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw");
       image.addEventListener("error", () => {
-        image.src = `screenshots/${item.file}${assetSuffix(item.file)}`;
+        image.removeAttribute("srcset");
+        image.src = fullSource(item.file);
       }, { once: true });
 
       const zoomHint = document.createElement("span");
@@ -258,7 +274,7 @@
 
       previewLink.href = `screenshots/${file}${assetSuffix(file)}`;
       previewLink.dataset.activeShotFile = file;
-      previewImage.src = previewSource(file);
+      setResponsiveScreenshot(previewImage, file, previewImage.loading === "lazy" ? "auto, 100vw" : "100vw");
       previewImage.alt = title;
       if (previewTitle) previewTitle.textContent = title;
       if (previewDescription) previewDescription.textContent = description;
