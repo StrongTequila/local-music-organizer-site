@@ -104,6 +104,7 @@
 #health-workflows .media-tabs{justify-content:flex-start}
 </style>
 <link rel="stylesheet" href="workspace.css?v=20261213originals">
+<link rel="stylesheet" href="circuit-search.css?v=20261214circuit">
 <meta name="directree-verify" content="directree-verify=cbdfe0645703f324fa203ac0c4b467f7">
 <style id="lmo-editorial-compact">@media(max-width:370px){.resource-logo-grid .lmo-editorial-link .resource-brand-lockup{gap:4px;min-width:0;max-width:100%;flex-direction:column;align-items:center;text-align:center}.resource-logo-grid .lmo-editorial-link .resource-brand-symbol{width:26px;height:26px;flex:0 0 26px}.resource-logo-grid .lmo-editorial-link .resource-brand-name{font-size:12px;max-width:100%;overflow-wrap:anywhere}.resource-logo-grid .lmo-editorial-link .resource-brand-name small{font-size:9px;white-space:normal}}</style>
 </head>
@@ -229,7 +230,16 @@
 <button type="button" data-tone-preset="original" aria-pressed="false">Original</button>
 <button type="button" data-tone-preset="classic" aria-pressed="true">Classic</button>
 <button type="button" data-tone-preset="glass" aria-pressed="false">Glass</button>
-<button type="button" id="lmo-tone-reset" title="Reset palette and brightness">Reset</button></div><div class="lmo-tone-faders" role="group" aria-label="Tone EQ"><label class="lmo-tone-fader"><span>LOW</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-low" aria-label="Background temperature" title="Background temperature"><output id="lmo-tone-low-value" for="lmo-tone-low">0</output></label><label class="lmo-tone-fader"><span>MID</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-mid" aria-label="Accent hue" title="Accent hue"><output id="lmo-tone-mid-value" for="lmo-tone-mid">0</output></label><label class="lmo-tone-fader"><span>HIGH</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-high" aria-label="Text and heading tint" title="Text and heading tint"><output id="lmo-tone-high-value" for="lmo-tone-high">0</output></label></div></div></div><a class="lmo-toolbar-guide" href="LocalMusicOrganizer_UserGuide.pdf">User Guide</a><a class="lmo-toolbar-download" href="https://apps.apple.com/us/app/local-music-organizer/id6790746382?mt=12" target="_blank" rel="noopener">Mac App Store <span aria-hidden="true">↗</span></a></div></header><button id="workspace-backdrop" type="button" aria-label="Close navigation" hidden></button>
+<button type="button" id="lmo-tone-reset" title="Reset palette and brightness">Reset</button></div><div class="lmo-tone-faders" role="group" aria-label="Tone EQ"><label class="lmo-tone-fader"><span>LOW</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-low" aria-label="Background temperature" title="Background temperature"><output id="lmo-tone-low-value" for="lmo-tone-low">0</output></label><label class="lmo-tone-fader"><span>MID</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-mid" aria-label="Accent hue" title="Accent hue"><output id="lmo-tone-mid-value" for="lmo-tone-mid">0</output></label><label class="lmo-tone-fader"><span>HIGH</span><input type="range" min="-100" max="100" step="5" value="0" id="lmo-tone-high" aria-label="Text and heading tint" title="Text and heading tint"><output id="lmo-tone-high-value" for="lmo-tone-high">0</output></label></div></div></div><a class="lmo-toolbar-guide" href="LocalMusicOrganizer_UserGuide.pdf">User Guide</a><a class="lmo-toolbar-download" href="https://apps.apple.com/us/app/local-music-organizer/id6790746382?mt=12" target="_blank" rel="noopener">Mac App Store <span aria-hidden="true">↗</span></a></div><div id="lmo-circuit-search" role="search" aria-label="Search the Local Music Organizer website" hidden>
+<div class="lmo-circuit-input-shell">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+<input id="lmo-circuit-query" type="search" aria-label="Search features and guides" aria-controls="lmo-circuit-results" aria-describedby="lmo-circuit-count" placeholder="Search the site…" autocomplete="off" spellcheck="false" maxlength="160">
+<button id="lmo-circuit-clear" type="button" aria-label="Clear search" hidden>×</button>
+</div>
+<div id="lmo-circuit-count" aria-live="polite"></div>
+<div id="lmo-circuit-results" aria-label="Search results" hidden></div>
+</div>
+</header><button id="workspace-backdrop" type="button" aria-label="Close navigation" hidden></button>
 <div id="lmo-retro-panel" class="lmo-retro-panel" hidden aria-label="Vintage navigation controls">
 <div class="lmo-retro-tuner">
 <div class="lmo-retro-dial"><div class="lmo-retro-dial-head"><span>LMO · WORLD BAND <span class="lmo-radio-note">· SITE NAVIGATION</span></span><span id="lmo-tuner-counter">01 / 30</span></div>
@@ -1544,6 +1554,7 @@
 }());
 </script>
 <script src="workspace.js?v=20261212coiledclock"></script>
+<script src="circuit-search.js?v=20261214circuit"></script>
 
 </body>
 </html>

@@ -1,0 +1,82 @@
+
+/* Circuit Search — separate search deck; no change to the original instruments. */
+.lmo-workspace-enhanced .lmo-workspace-toolbar.lmo-circuit-ready{
+  padding-bottom:72px; position:sticky;
+}
+#lmo-circuit-search{
+  position:absolute; left:var(--studio-gutter); bottom:20px; z-index:44;
+  width:min(340px,calc(100% - 2 * var(--studio-gutter)));
+  font:500 12px/1.25 "IBM Plex Sans",system-ui,sans-serif; color:#e7c68d;
+}
+#lmo-circuit-search[hidden],#lmo-circuit-results[hidden]{display:none!important}
+.lmo-circuit-input-shell{
+  display:flex; align-items:center; gap:8px; height:35px; padding:3px 7px 3px 9px;
+  background:linear-gradient(170deg,#201a12,#0d0e10 52%,#141411);
+  border:1px solid #8b6940; border-radius:5px;
+  box-shadow:inset 0 0 0 2px #393024,inset 0 2px 8px #000b,0 1px 3px #0008;
+  position:relative; isolation:isolate;
+}
+.lmo-circuit-input-shell::before{
+  content:"";position:absolute;inset:1px;border-radius:4px;pointer-events:none;
+  background:repeating-linear-gradient(113deg,transparent 0 17px,#e1b06a09 18px 19px,transparent 20px 31px);
+  z-index:-1;
+}
+#lmo-circuit-search:focus-within .lmo-circuit-input-shell,
+#lmo-circuit-search[data-active] .lmo-circuit-input-shell{
+  border-color:#ffbd68;box-shadow:inset 0 0 0 2px #5d4023,inset 0 0 10px #e6a34722,0 0 9px #e89c3c44;
+}
+.lmo-circuit-input-shell svg{width:18px;height:18px;flex:none;color:#e8bb78}
+#lmo-circuit-query{box-sizing:border-box;background:transparent!important;border:0!important;outline:0!important;color:#ffe0a5!important;caret-color:#ffba63;font:500 15px/1.2 "IBM Plex Sans",system-ui,sans-serif;min-width:0;width:100%;padding:0;box-shadow:none!important}
+#lmo-circuit-query::placeholder{color:#b3a082;opacity:1}
+#lmo-circuit-query::-webkit-search-cancel-button{display:none}
+#lmo-circuit-clear{background:transparent;color:#dab77d;border:1px solid #846b48;border-radius:50%;width:22px;height:22px;flex:none;padding:0;display:grid;place-items:center;font:16px/1 system-ui;cursor:pointer}
+#lmo-circuit-clear[hidden]{visibility:hidden;display:grid!important}
+#lmo-circuit-count{height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#bba98d;letter-spacing:.015em}
+#lmo-circuit-search[data-active] #lmo-circuit-count{color:#ffce86}
+#lmo-circuit-results{position:absolute;top:100%;left:0;width:min(430px,calc(100vw - 36px));max-height:min(44vh,360px);overflow:auto;overscroll-behavior:contain;background:#1b1916;border:1px solid #99774b;border-radius:4px;box-shadow:0 10px 30px #000b;padding:5px;z-index:2}
+#lmo-circuit-results .lmo-circuit-result-head{padding:6px 9px;color:#c5a675;font-size:10px;letter-spacing:.09em;text-transform:uppercase}
+#lmo-circuit-results a{display:block;text-decoration:none;padding:8px 9px;border:1px solid transparent;border-radius:3px;color:#f4ddba;line-height:1.3}
+#lmo-circuit-results a:hover,#lmo-circuit-results a:focus-visible,#lmo-circuit-results a[data-keyboard]{background:#3a2e20;border-color:#ae8148;outline:0}
+#lmo-circuit-results a small{display:block;color:#b9aa94;font-size:11px;margin-top:3px}
+#lmo-circuit-results mark{background:#795021;color:#ffe9be;border-radius:2px}
+#lmo-circuit-results .lmo-circuit-empty{padding:10px;color:#c4b69e}
+#lmo-circuit-count a,#lmo-circuit-count button{font:inherit;background:transparent;color:inherit;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#lmo-circuit-count a{margin-left:5px;color:#e7c68d;text-decoration:none}#lmo-circuit-count a:hover{text-decoration:underline}
+#lmo-circuit-traces{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:41;overflow:hidden}
+#lmo-circuit-traces[hidden]{display:none!important}
+#lmo-circuit-traces .lmo-circuit-route{animation:lmo-circuit-appear .2s ease-out both}
+#lmo-circuit-traces .lmo-circuit-route.departing{animation:lmo-circuit-depart .15s ease-in both}
+#lmo-circuit-traces .lmo-circuit-current{stroke-dasharray:9 155;animation:lmo-circuit-current 1.15s linear infinite;opacity:.5}
+#lmo-circuit-traces .lmo-circuit-draw{animation:lmo-circuit-draw .38s cubic-bezier(.2,.8,.3,1) both}
+@keyframes lmo-circuit-appear{from{opacity:0}to{opacity:1}}
+@keyframes lmo-circuit-depart{to{opacity:0}}
+@keyframes lmo-circuit-current{to{stroke-dashoffset:-164}}
+@keyframes lmo-circuit-draw{0%{stroke-dashoffset:1;opacity:.85}65%{stroke-dashoffset:0;opacity:.8}100%{stroke-dashoffset:0;opacity:0}}
+/* Native band text remains in the original geometry. The interactive overlay
+   only exists for a matched group; all normal tuning gestures stay available. */
+#lmo-tuner-bands>span{position:relative}
+#lmo-tuner-bands>span.lmo-circuit-band-hit{overflow:visible;color:transparent;text-shadow:none}
+#lmo-tuner-bands>span>i{font-style:normal}
+.lmo-circuit-band-button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 2px);z-index:2;border:1px solid #cb914e;border-radius:3px;background:#302011;color:#ffe4a5;font:inherit;line-height:inherit;letter-spacing:inherit;text-shadow:0 0 5px #ffad3f;box-shadow:0 0 6px #e9a65766,inset 0 0 6px #e9a65733;cursor:pointer;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1100px){.lmo-circuit-band-button{padding:2px 3px}}
+.lmo-circuit-band-button:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}
+#workspace-sidebar a.lmo-circuit-sidebar-hit{color:#ffe0a1;box-shadow:inset 2px 0 #bb8549;background:#50382255}
+@media(max-width:1499px){#lmo-circuit-search{width:min(300px,calc(100% - 36px));left:18px}}
+@media(max-width:620px),(max-width:950px) and (pointer:coarse){
+  .lmo-workspace-enhanced .lmo-workspace-toolbar.lmo-circuit-ready{padding-bottom:61px}
+  #lmo-circuit-search{left:12px;width:calc(100% - 24px);bottom:7px}
+  #lmo-circuit-query{font-size:16px}
+  #lmo-circuit-results{width:100%;max-height:40vh}
+  #lmo-circuit-traces{display:none!important}
+  .lmo-workspace-enhanced [id]{scroll-margin-top:calc(var(--lmo-toolbar-height,119px) + 12px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #lmo-circuit-traces *{animation:none!important}
+}
+
+@media(max-width:620px),(max-width:950px) and (pointer:coarse){
+  .lmo-circuit-band-button{max-width:none;font-size:6.5px;padding:2px 2px}
+}
+@media(prefers-reduced-motion:reduce){
+  #lmo-circuit-traces .lmo-circuit-current,#lmo-circuit-traces .lmo-circuit-draw{display:none}
+}
