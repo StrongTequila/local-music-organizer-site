@@ -1554,7 +1554,30 @@
 }());
 </script>
 <script src="workspace.js?v=20261214clockblink"></script>
-<script src="circuit-search.js?v=20261214resultslayer"></script>
+<script>
+(function(){
+  "use strict";
+  var version="circuit-search.js?v=20261214searchrecovery";
+  var retries=0,loading=false;
+  function ready(){
+    var host=document.getElementById("lmo-circuit-search");
+    return host&&!host.hidden&&document.getElementById("lmo-circuit-traces");
+  }
+  function retry(){
+    if(ready()||loading||retries>=2)return;
+    loading=true;
+    retries++;
+    var script=document.createElement("script");
+    script.src=version+"&retry="+retries+"-"+Date.now();
+    script.onload=function(){loading=false;if(!ready())retry();};
+    script.onerror=function(){loading=false;retry();};
+    document.body.appendChild(script);
+  }
+  window.lmoRetryCircuitSearch=retry;
+  window.addEventListener("DOMContentLoaded",function(){if(!ready())retry();},{once:true});
+})();
+</script>
+<script src="circuit-search.js?v=20261214searchrecovery" onerror="window.lmoRetryCircuitSearch()"></script>
 
 </body>
 </html>

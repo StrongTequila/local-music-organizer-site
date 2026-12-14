@@ -5,6 +5,7 @@
         bands=document.getElementById("lmo-tuner-bands"),
         host=document.getElementById("lmo-circuit-search");
   if(!toolbar||!retro||!bands||!host||!bands.children.length)return;
+  if(document.getElementById("lmo-circuit-traces"))return;
   const input=host.querySelector("input"),clear=host.querySelector("#lmo-circuit-clear"),
         count=host.querySelector("#lmo-circuit-count"),results=host.querySelector("#lmo-circuit-results"),
         shell=host.querySelector(".lmo-circuit-input-shell");
@@ -258,5 +259,24 @@
   window.addEventListener("resize",schedule,{passive:true});window.addEventListener("scroll",schedule,{passive:true});
   if(typeof ResizeObserver!=="undefined"){const ro=new ResizeObserver(schedule);ro.observe(toolbar);ro.observe(retro);ro.observe(bands);ro.observe(results)}
   toolbar.classList.add("lmo-circuit-ready");host.hidden=false;refresh();
+  // A direct link to a whole workspace view starts at the top, rather than
+  // under the sticky instrument panel. Do not override a user's own scrolling
+  // or a nested guide anchor. Run after the initial native fragment jump.
+  const entryHash=location.hash;
+  const entryView=entryHash&&Array.from(document.querySelectorAll("#workspace-main > section[data-workspace-view]")).find(v=>"#"+v.id===entryHash);
+  if(entryView){
+    let interacted=false;
+    const events=["wheel","touchstart","pointerdown","keydown"];
+    const markInteraction=()=>{interacted=true};
+    events.forEach(name=>window.addEventListener(name,markInteraction,{passive:true,once:true}));
+    const settle=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(!interacted&&location.hash===entryHash&&!entryView.hidden)window.scrollTo({top:0,behavior:"instant"});
+      events.forEach(name=>window.removeEventListener(name,markInteraction));
+      schedule();
+    }));
+    if(document.readyState==="complete")settle();
+    else window.addEventListener("load",settle,{once:true});
+  }
+
 })();
 
