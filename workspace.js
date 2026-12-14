@@ -191,6 +191,7 @@
       if(typeof ResizeObserver!=="undefined")new ResizeObserver(scheduleProgress).observe(main);
       function updateClock(){
         const now=new Date(),value=[now.getHours(),now.getMinutes(),now.getSeconds()].map(n=>String(n).padStart(2,"0")).join("");
+        clock.classList.toggle("lmo-nx-colon-dim",now.getSeconds()%2===1);
         digits.forEach((digit,i)=>{
           if(digit.dataset.value===value[i])return;
           digit.dataset.value=value[i];

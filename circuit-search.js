@@ -48,8 +48,7 @@
   let seed=347;
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   for(let i=0;i<47;i++)pat.append(el("rect",{x:(rand()*29).toFixed(2),y:(rand()*19).toFixed(2),width:(.25+rand()*2).toFixed(2),height:(.3+rand()*1.4).toFixed(2),fill:["#512e1b","#df9a53","#f3c281","#89522c"][i%4],opacity:.35+rand()*.5}));
-  const mask=el("mask",{id:"lmo-circuit-legibility",maskUnits:"userSpaceOnUse",x:0,y:0,width:"100%",height:"100%"});
-  defs.append(pat,mask);svg.append(defs);document.body.append(svg);
+  defs.append(pat);svg.append(defs);document.body.append(svg);
   svg.setAttribute("hidden","");
   let hits=[],terms=[],filter=null,open=false,raf=0,signature="",routeLayer=null;
   const bandEls=Array.from(bands.children);
@@ -167,31 +166,26 @@
   function draw(){
     raf=0;
     const sr=shell.getBoundingClientRect(),tr=toolbar.getBoundingClientRect();
-    const targets=bandEls.map((b,i)=>({b,i,r:b.getBoundingClientRect()})).filter(x=>x.b.classList.contains("lmo-circuit-band-hit")&&x.r.width>5&&x.r.top>=tr.bottom-3&&x.r.top<innerHeight-5);
+    const targets=bandEls.map((b,i)=>({b,i,r:b.querySelector(".lmo-circuit-band-button")?.getBoundingClientRect()})).filter(x=>x.r&&x.r.width>5&&x.r.top>=tr.bottom-3&&x.r.top<innerHeight-5);
     const small=matchMedia("(max-width:620px), (max-width:950px) and (pointer:coarse)").matches;
-    const rects=[count,...document.querySelectorAll(".lmo-retro-dial-head>span,#lmo-tuner-band,#lmo-tuner-station")];
-    if(open)rects.push(results);
-    const blocked=rects.map(x=>x.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0&&r.bottom>0);
-    const sig=JSON.stringify([input.value,innerWidth,innerHeight,Math.round(sr.right),Math.round(sr.top),targets.map(t=>[t.i,Math.round(t.r.x),Math.round(t.r.y),Math.round(t.r.width)]),blocked.map(r=>[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)])]);
+    const sig=JSON.stringify([input.value,innerWidth,innerHeight,Math.round(sr.right),Math.round(sr.top),targets.map(t=>[t.i,Math.round(t.r.x),Math.round(t.r.y),Math.round(t.r.width)])]);
     if(signature===sig)return;signature=sig;
     if(!targets.length||small||sr.bottom<0){
       svg.setAttribute("hidden","");if(routeLayer)routeLayer.remove();routeLayer=null;return;
     }
     svg.removeAttribute("hidden");svg.setAttribute("viewBox","0 0 "+innerWidth+" "+innerHeight);
-    mask.replaceChildren(el("rect",{x:0,y:0,width:innerWidth,height:innerHeight,fill:"white"}));
-    // Copper runs behind the original legends and result text, never on top.
-    blocked.forEach(r=>mask.append(el("rect",{x:r.x-3,y:r.y-2,width:r.width+6,height:r.height+4,rx:2,fill:"black"})));
+    // Continuous copper over the lettering; never intercept pointer events.
     if(routeLayer){
       const old=routeLayer;old.classList.add("departing");setTimeout(()=>old.remove(),180);
       const fading=svg.querySelectorAll(".departing");for(let i=0;i<fading.length-1;i++)fading[i].remove();
     }
-    const layer=el("g",{class:"lmo-circuit-route",mask:"url(#lmo-circuit-legibility)"});routeLayer=layer;svg.append(layer);
+    const layer=el("g",{class:"lmo-circuit-route"});routeLayer=layer;svg.append(layer);
     const sx=sr.right,sy=sr.top+sr.height/2;
     const left=targets.filter(t=>t.r.left+t.r.width/2<sx+34);
     const right=targets.filter(t=>!left.includes(t));
     const ordered=[...left,...right];
     ordered.forEach(({r,i},k)=>{
-      const tx=r.left+r.width/2,ty=r.top-7,srcY=sy-6+k*2.6;
+      const tx=r.left+r.width/2,ty=r.top-2,srcY=sy-6+k*2.6;
       const isLeft=k<left.length;
       // Left-return lanes are below the search result text. Right-going lanes
       // use the free space below the instruments. Each hit gets its own track.

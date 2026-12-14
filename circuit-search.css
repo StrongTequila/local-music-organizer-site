@@ -54,11 +54,11 @@
 @keyframes lmo-circuit-draw{0%{stroke-dashoffset:1;opacity:.85}65%{stroke-dashoffset:0;opacity:.8}100%{stroke-dashoffset:0;opacity:0}}
 /* Native band text remains in the original geometry. The interactive overlay
    only exists for a matched group; all normal tuning gestures stay available. */
-#lmo-tuner-bands>span{position:relative}
+#lmo-tuner-bands>span{position:relative;top:-4px}
 #lmo-tuner-bands>span.lmo-circuit-band-hit{overflow:visible;color:transparent;text-shadow:none}
 #lmo-tuner-bands>span>i{font-style:normal}
-.lmo-circuit-band-button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 2px);z-index:2;border:1px solid #cb914e;border-radius:3px;background:#302011;color:#ffe4a5;font:inherit;line-height:inherit;letter-spacing:inherit;text-shadow:0 0 5px #ffad3f;box-shadow:0 0 6px #e9a65766,inset 0 0 6px #e9a65733;cursor:pointer;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:1100px){.lmo-circuit-band-button{padding:2px 3px}}
+.lmo-circuit-band-button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 2px);z-index:2;border:1px solid #cb914e;border-radius:3px;background:#302011;color:#ffe4a5;font:inherit;line-height:inherit;letter-spacing:inherit;text-shadow:0 0 5px #ffad3f;box-shadow:0 0 6px #e9a65766,inset 0 0 6px #e9a65733;cursor:pointer;padding:1.5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1100px){.lmo-circuit-band-button{padding:1px 3px}}
 .lmo-circuit-band-button:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}
 #workspace-sidebar a.lmo-circuit-sidebar-hit{color:#ffe0a1;box-shadow:inset 2px 0 #bb8549;background:#50382255}
 @media(max-width:1499px){#lmo-circuit-search{width:min(300px,calc(100% - 36px));left:18px}}
@@ -79,4 +79,13 @@
 }
 @media(prefers-reduced-motion:reduce){
   #lmo-circuit-traces .lmo-circuit-current,#lmo-circuit-traces .lmo-circuit-draw{display:none}
+}
+
+/* The separator dots follow the same second as the six Nixie digits. */
+#lmo-nixie-display .lmo-nx-colon{opacity:1;transition:opacity .16s ease-in-out}
+#lmo-nixie-display.lmo-nx-colon-dim .lmo-nx-colon{opacity:.12}
+@media(max-width:620px){#lmo-tuner-bands>span{top:0}}
+@media(prefers-reduced-motion:reduce){
+  #lmo-nixie-display .lmo-nx-colon,
+  #lmo-nixie-display.lmo-nx-colon-dim .lmo-nx-colon{opacity:1;transition:none}
 }
