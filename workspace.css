@@ -526,3 +526,23 @@ body.lmo-workspace{--tube-light-level:.62}
   aspect-ratio:auto;
   object-fit:contain;
 }
+
+/* Pin the entire receiver, not two independently sticky siblings. The
+   backdrop remains a sibling so mobile navigation keeps its original layer.
+   Compact touch/short windows keep the radio in flow for reading space. */
+.lmo-instrument-deck{display:contents}
+.lmo-workspace .lmo-instrument-deck>.lmo-retro-panel{position:static}
+.lmo-workspace .lmo-instrument-deck ~ main > section,
+.lmo-workspace .lmo-instrument-deck ~ main [id]{
+  scroll-margin-top:calc(var(--lmo-toolbar-height,100px) + 12px)
+}
+@media (min-width:951px) and (min-height:540px),
+       (min-width:621px) and (min-height:540px) and (pointer:fine){
+  .lmo-instrument-deck{display:block;position:sticky;top:0;z-index:40;flex:none;min-width:0}
+  .lmo-workspace .lmo-instrument-deck>.lmo-workspace-toolbar{position:relative;top:auto;z-index:2}
+  .lmo-workspace .lmo-instrument-deck>.lmo-retro-panel{position:relative;top:auto;z-index:1}
+  .lmo-workspace .lmo-instrument-deck ~ main > section,
+  .lmo-workspace .lmo-instrument-deck ~ main [id]{
+    scroll-margin-top:calc(var(--lmo-toolbar-height,100px) + var(--lmo-retro-height,100px) + 12px)
+  }
+}

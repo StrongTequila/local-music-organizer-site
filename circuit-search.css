@@ -1,7 +1,7 @@
 
 /* Circuit Search — separate search deck; no change to the original instruments. */
 .lmo-workspace-enhanced .lmo-workspace-toolbar.lmo-circuit-ready{
-  padding-bottom:72px; position:sticky;
+  padding-bottom:72px;
 }
 #lmo-circuit-search{
   position:absolute; left:var(--studio-gutter); bottom:20px; z-index:44;
@@ -89,3 +89,7 @@
   #lmo-nixie-display .lmo-nx-colon,
   #lmo-nixie-display.lmo-nx-colon-dim .lmo-nx-colon{opacity:1;transition:none}
 }
+
+/* On a very short viewport the radio can scroll away rather than cover the
+   whole reading area. Result list and radio labels remain usable. */
+@media(max-height:539px){#lmo-circuit-traces{display:none!important}}
