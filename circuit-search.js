@@ -48,7 +48,24 @@
   let seed=347;
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   for(let i=0;i<47;i++)pat.append(el("rect",{x:(rand()*29).toFixed(2),y:(rand()*19).toFixed(2),width:(.25+rand()*2).toFixed(2),height:(.3+rand()*1.4).toFixed(2),fill:["#512e1b","#df9a53","#f3c281","#89522c"][i%4],opacity:.35+rand()*.5}));
-  defs.append(pat);svg.append(defs);document.body.append(svg);
+  // The fixed trace overlay is above the sticky toolbar's stacking context.
+  // Occlude ONLY the opaque results panel, not the radio legends or other
+  // controls. Both incoming and fading traces share this same mask.
+  const resultsMask=el("mask",{id:"lmo-circuit-results-occlusion",maskUnits:"userSpaceOnUse",maskContentUnits:"userSpaceOnUse",x:0,y:0,width:"100%",height:"100%","mask-type":"luminance"});
+  const maskFace=el("rect",{x:0,y:0,width:"100%",height:"100%",fill:"white"});
+  const maskWindow=el("rect",{x:0,y:0,width:0,height:0,rx:4,fill:"black"});
+  resultsMask.append(maskFace,maskWindow);
+  defs.append(pat,resultsMask);svg.append(defs);
+  const traceDeck=el("g",{mask:"url(#lmo-circuit-results-occlusion)"});
+  svg.append(traceDeck);document.body.append(svg);
+  function syncResultsOcclusion(){
+    const r=results.getBoundingClientRect();
+    const visible=!results.hidden&&r.width>0&&r.height>0;
+    maskWindow.setAttribute("x",visible?r.left:0);
+    maskWindow.setAttribute("y",visible?r.top:0);
+    maskWindow.setAttribute("width",visible?r.width:0);
+    maskWindow.setAttribute("height",visible?r.height:0);
+  }
   svg.setAttribute("hidden","");
   let hits=[],terms=[],filter=null,open=false,raf=0,signature="",routeLayer=null;
   const bandEls=Array.from(bands.children);
@@ -93,6 +110,7 @@
   }
   function syncOpen(){
     results.hidden=!open;
+    syncResultsOcclusion();
     count.querySelector("button")?.setAttribute("aria-expanded",String(open));
     schedule();
   }
@@ -165,6 +183,7 @@
   function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
   function draw(){
     raf=0;
+    syncResultsOcclusion();
     const sr=shell.getBoundingClientRect(),tr=toolbar.getBoundingClientRect();
     const targets=bandEls.map((b,i)=>({b,i,r:b.querySelector(".lmo-circuit-band-button")?.getBoundingClientRect()})).filter(x=>x.r&&x.r.width>5&&x.r.top>=tr.bottom-3&&x.r.top<innerHeight-5);
     const small=matchMedia("(max-width:620px), (max-width:950px) and (pointer:coarse)").matches;
@@ -179,7 +198,7 @@
       const old=routeLayer;old.classList.add("departing");setTimeout(()=>old.remove(),180);
       const fading=svg.querySelectorAll(".departing");for(let i=0;i<fading.length-1;i++)fading[i].remove();
     }
-    const layer=el("g",{class:"lmo-circuit-route"});routeLayer=layer;svg.append(layer);
+    const layer=el("g",{class:"lmo-circuit-route"});routeLayer=layer;traceDeck.append(layer);
     const sx=sr.right,sy=sr.top+sr.height/2;
     const left=targets.filter(t=>t.r.left+t.r.width/2<sx+34);
     const right=targets.filter(t=>!left.includes(t));
@@ -237,7 +256,7 @@
   document.addEventListener("pointerdown",e=>{if(open&&!host.contains(e.target)&&!e.target.closest(".lmo-circuit-band-button")){open=false;syncOpen()}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open){open=false;syncOpen();input.focus({preventScroll:true})}});
   window.addEventListener("resize",schedule,{passive:true});window.addEventListener("scroll",schedule,{passive:true});
-  if(typeof ResizeObserver!=="undefined"){const ro=new ResizeObserver(schedule);ro.observe(toolbar);ro.observe(retro);ro.observe(bands)}
+  if(typeof ResizeObserver!=="undefined"){const ro=new ResizeObserver(schedule);ro.observe(toolbar);ro.observe(retro);ro.observe(bands);ro.observe(results)}
   toolbar.classList.add("lmo-circuit-ready");host.hidden=false;refresh();
 })();
 
