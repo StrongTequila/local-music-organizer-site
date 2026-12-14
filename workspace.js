@@ -231,6 +231,30 @@
       }
       window.addEventListener("resize",measurePanel,{passive:true});
       syncRetro=sync;sync(active||home);clockVisibility();
+      // A physical-style panel switch. Persist only the desktop preference;
+      // compact touch layouts keep their normal scrolling radio.
+      const operation=document.getElementById("lmo-radio-operation");
+      if(operation){
+        const capable=matchMedia("(min-width:951px), (min-width:621px) and (pointer:fine)");
+        const storageKey="LMO.site.radioOperation.v1";
+        let enabled=true;
+        try{enabled=localStorage.getItem(storageKey)!=="off"}catch(_){}
+        const updateOperation=()=>{
+          body.classList.toggle("lmo-radio-off",capable.matches&&!enabled);
+          operation.setAttribute("aria-pressed",String(enabled));
+          operation.title=enabled?"Switch radio navigation off":"Switch radio navigation on";
+          measurePanel();
+        };
+        operation.hidden=false;
+        operation.addEventListener("click",()=>{
+          enabled=!enabled;
+          try{localStorage.setItem(storageKey,enabled?"on":"off")}catch(_){}
+          updateOperation();
+        });
+        capable.addEventListener?.("change",updateOperation);
+        updateOperation();
+      }
+
     }
   }
 

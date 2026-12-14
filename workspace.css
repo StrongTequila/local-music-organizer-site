@@ -546,3 +546,47 @@ body.lmo-workspace{--tube-light-level:.62}
     scroll-margin-top:calc(var(--lmo-toolbar-height,100px) + var(--lmo-retro-height,100px) + 12px)
   }
 }
+
+/* A latching power-style key, inspired by late 1970s/1980s tape decks.
+   It occupies existing empty space directly above the receiver. */
+.lmo-radio-operation{
+  display:none;position:absolute;right:var(--studio-gutter);bottom:9px;
+  box-sizing:border-box;width:132px;height:37px;padding:3px;
+  border:1px solid #777168;border-radius:4px;cursor:pointer;
+  background:linear-gradient(180deg,#77736b 0%,#3e3c38 12%,#292825 44%,#171714 89%,#615c50 100%);
+  box-shadow:0 2px 4px #000a,inset 0 0 0 1px #171611;
+  color:#d8c5a0;z-index:3;
+}
+.lmo-operation-face{
+  box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;height:100%;border-radius:2px;border:1px solid #544a39;
+  background:linear-gradient(180deg,#33302a 0%,#24221e 48%,#1b1a17 52%,#24211c 100%);
+  box-shadow:inset 0 1px #b1a17a36,inset 0 -1px #000b,0 1px 2px #000a;
+  font:700 10px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.065em;
+  text-shadow:0 1px #000;
+}
+.lmo-operation-lamp{
+  flex:0 0 11px;width:11px;height:11px;box-sizing:border-box;border-radius:50%;
+  border:1px solid #72512a;
+  background:radial-gradient(circle at 36% 30%,#775133,#3c2819 55%,#201711 90%);
+  box-shadow:0 0 0 1px #18140f,inset 0 1px 2px #000;
+}
+.lmo-radio-operation[aria-pressed="true"] .lmo-operation-lamp{
+  border-color:#b7752e;background:radial-gradient(circle at 40% 36%,#fff4c3 0%,#ffc65c 28%,#f29125 58%,#96511a 85%);
+  box-shadow:0 0 0 1px #3a2917,0 0 5px #f69c3e,0 0 10px #f69c3e55,inset 0 0 1px #fff;
+}
+.lmo-radio-operation[aria-pressed="true"] .lmo-operation-face{
+  border-color:#8d6b40;color:#f3dcad;
+  box-shadow:inset 0 1px #b1a17a36,inset 0 -1px #000b,inset 0 0 8px #e19e2910,0 1px 2px #000a;
+}
+.lmo-radio-operation:hover .lmo-operation-face{border-color:#b18b58}
+.lmo-radio-operation:active .lmo-operation-face{transform:translateY(1px);box-shadow:inset 0 2px 4px #000b}
+@media (min-width:951px),(min-width:621px) and (pointer:fine){
+  .lmo-workspace-enhanced .lmo-workspace-toolbar.lmo-circuit-ready .lmo-radio-operation{display:block}
+  .lmo-workspace.lmo-radio-off #lmo-retro-panel{display:none!important}
+  .lmo-workspace.lmo-radio-off .lmo-instrument-deck ~ main > section,
+  .lmo-workspace.lmo-radio-off .lmo-instrument-deck ~ main [id]{
+    scroll-margin-top:calc(var(--lmo-toolbar-height,100px) + 12px)
+  }
+}
+@media(max-width:1499px){.lmo-radio-operation{right:18px}}

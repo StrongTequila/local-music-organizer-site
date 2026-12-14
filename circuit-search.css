@@ -93,3 +93,7 @@
 /* On a very short viewport the radio can scroll away rather than cover the
    whole reading area. Result list and radio labels remain usable. */
 @media(max-height:539px){#lmo-circuit-traces{display:none!important}}
+
+/* Powering the receiver down removes its traces immediately, without
+   disabling the search field or the result list. */
+body.lmo-radio-off #lmo-circuit-traces{display:none!important}
