@@ -267,8 +267,9 @@
       if(!isLeft&&tx-x0>145&&k%2===0)component(layer,(tx+x0)/2,lane,k%3,12+i*7);
     });
   }
-  input.addEventListener("input",e=>{if(!e.isComposing){open=!!norm(input.value);refresh()}});
-  input.addEventListener("compositionend",()=>{open=!!norm(input.value);refresh()});
+  // Typing only updates the highlighted radio paths and match count.
+  input.addEventListener("input",e=>{if(!e.isComposing){open=false;filter=null;refresh()}});
+  input.addEventListener("compositionend",()=>{open=false;filter=null;refresh()});
   input.addEventListener("keydown",e=>{
     if(e.isComposing)return;
     if(e.key==="Escape"){e.stopPropagation();e.preventDefault();if(open){open=false;syncOpen()}else{input.value="";refresh()}return}
