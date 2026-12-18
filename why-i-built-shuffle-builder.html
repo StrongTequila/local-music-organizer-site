@@ -15,8 +15,35 @@
 <meta property="og:url" content="https://local-music-organizer-site.pages.dev/why-i-built-shuffle-builder">
 <meta property="og:image" content="https://local-music-organizer-site.pages.dev/icon.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why I Built Shuffle Builder","description":"A music collector's personal story behind Shuffle Builder in Local Music Organizer.","author":{"@type":"Person","name":"Sergey Belenky"},"publisher":{"@type":"Organization","name":"Local Music Organizer"},"datePublished":"2026-11-04","dateModified":"2026-11-04","mainEntityOfPage":{"@type":"WebPage","@id":"https://local-music-organizer-site.pages.dev/why-i-built-shuffle-builder"},"image":"https://local-music-organizer-site.pages.dev/icon.png"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why I Built Shuffle Builder","description":"A music collector's personal story behind Shuffle Builder in Local Music Organizer.","author":{"@type":"Person","name":"Sergey Belenky"},"publisher":{"@type":"Organization","name":"Local Music Organizer"},"datePublished":"2026-11-04","dateModified":"2026-12-18","mainEntityOfPage":{"@type":"WebPage","@id":"https://local-music-organizer-site.pages.dev/why-i-built-shuffle-builder"},"image":"https://local-music-organizer-site.pages.dev/icon.png"}</script>
 <script src="/activity.js?v=20261208monitor18" defer></script>
+<style id="lmo-demo-styles">
+/* Optional video: deliberately does not contact YouTube until the visitor presses Play. */
+.lmo-demo-section{padding-top:22px;padding-bottom:58px}
+.lmo-demo-layout{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:32px;align-items:center}
+.lmo-demo-copy h2{margin-top:17px}
+.lmo-demo-copy .section-lead{margin-bottom:16px}
+.lmo-demo-details{color:var(--soft);font-size:14px;margin:0}
+.lmo-demo-video{min-width:0}
+.lmo-demo-frame{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:20px;border:1px solid var(--line);background:#101018;box-shadow:0 24px 64px rgba(0,0,0,.32)}
+.lmo-demo-frame iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+.lmo-demo-trigger{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:#101018;color:white;text-align:center;cursor:pointer}
+.lmo-demo-trigger img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:.72;filter:saturate(.9)}
+.lmo-demo-trigger::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,5,12,.08) 0%,rgba(4,5,12,.28) 62%,rgba(4,5,12,.7) 100%);pointer-events:none}
+.lmo-demo-play{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:82px;height:82px;padding-left:5px;border-radius:50%;font-size:29px;line-height:1;color:#fff;background:linear-gradient(135deg,var(--accent),var(--blue));border:1px solid rgba(255,255,255,.45);box-shadow:0 10px 38px rgba(0,0,0,.65);transition:transform .2s ease,box-shadow .2s ease}
+.lmo-demo-trigger:hover .lmo-demo-play,.lmo-demo-trigger:focus-visible .lmo-demo-play{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 12px 44px rgba(74,168,255,.35)}
+.lmo-demo-trigger:focus-visible{outline:3px solid var(--blue);outline-offset:-4px}
+.lmo-demo-play-label{position:absolute;z-index:1;left:16px;right:16px;bottom:18px;text-align:center;font-weight:750;font-size:15px;text-shadow:0 2px 9px #000}
+.lmo-demo-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;margin-top:12px;color:var(--soft);font-size:13px}
+.lmo-demo-meta a{color:#a9d5ff;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.lmo-demo-layout{grid-template-columns:1fr;gap:20px}.lmo-demo-copy .section-lead{max-width:760px}}
+@media(max-width:620px){.lmo-demo-section{padding-top:16px;padding-bottom:38px}.lmo-demo-frame{border-radius:14px}.lmo-demo-play{width:62px;height:62px;font-size:23px}.lmo-demo-play-label{bottom:9px;font-size:12px}}
+.lmo-inspector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:720px){.lmo-inspector-grid{grid-template-columns:1fr}}
+.lmo-gain-video{margin-top:32px;padding:22px;border:1px solid var(--line);border-radius:20px;background:rgba(100,109,155,.06)}
+.lmo-gain-video .lmo-demo-copy h3{margin:12px 0}
+@media(max-width:620px){.lmo-gain-video{padding:15px;margin-top:20px}}
+</style>
 </head>
 <body>
 <header class="top"><nav class="wrap">
@@ -44,11 +71,44 @@
 <p>For me, the point was simple: shuffle should understand that artist names don't always tell the whole story. That's how a small playlist randomizer grew into one of the ideas behind <strong>Local Music Organizer</strong>.</p>
 <img class="guide-screenshot" src="screenshots/18-shuffle-builder.jpg" alt="Shuffle Builder in Local Music Organizer showing playlist spacing and related-artist controls" loading="lazy" width="1400">
 <p class="guide-caption">Shuffle Builder lets you define related-artist groups, preview an arrangement and create a separate playlist. The adjustable divider between playlists and rules remembers its proportions and adapts to compact MacBook windows. The screenshot illustrates the rule workflow.</p>
-<div class="notice guide-note">The original playlist remains unchanged. Shuffle Builder creates a new ordering and reports any spacing rules it could not satisfy completely. Preview does not consume the trial reservation; the trial permits one write reservation across all target playlists, claimed before writing. See <a href="/#trial">Trial and Full Version</a> and <a href="LocalMusicOrganizer_UserGuide.pdf#page=77">the illustrated Shuffle Builder guide (pages 77–78)</a>.</div>
+<section class="lmo-gain-video" id="shuffle-builder-video" aria-labelledby="shuffle-builder-video-title">
+<h2 id="shuffle-builder-video-title">Shuffle Builder in action</h2>
+<p>Watch the real macOS demonstration of the playlist randomizer. YouTube loads only when you press Play.</p>
+<div class="lmo-demo-video">
+<div class="lmo-demo-frame">
+<button type="button" class="lmo-demo-trigger" data-youtube-id="Lla9GFC3lCk" data-youtube-title="Shuffle Builder — Smart Playlist Randomization for Apple Music on Mac" aria-label="Play the Shuffle Builder video demonstration">
+<img src="screenshots/18-shuffle-builder.jpg" alt="Shuffle Builder playlist and spacing rules in Local Music Organizer" decoding="async" width="3604" height="2450" loading="lazy">
+<span class="lmo-demo-play" aria-hidden="true">▶</span>
+<span class="lmo-demo-play-label">Play Shuffle Builder demonstration</span>
+</button>
+</div>
+<div class="lmo-demo-meta"><span>Local Music Organizer · Shuffle Builder</span><a href="https://youtu.be/Lla9GFC3lCk" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>
+</div>
+</section>
+<div class="notice guide-note">The original playlist remains unchanged. Shuffle Builder creates a new ordering and reports any spacing rules it could not satisfy completely. Preview does not consume the trial reservation; the trial permits one write reservation across all target playlists, claimed before writing. See <a href="/#trial">Trial and Full Version</a> and <a href="LocalMusicOrganizer_UserGuide.pdf#page=79">the illustrated Shuffle Builder guide (pages 79–80)</a>.</div>
 <div class="actions"><a class="button" href="https://apps.apple.com/us/app/local-music-organizer/id6790746382?mt=12" rel="noopener" target="_blank">Local Music Organizer on the Mac App Store</a><a class="button secondary" href="LocalMusicOrganizer_UserGuide.pdf">Read the user guide</a></div>
 <div class="guide-related"><h2>More about Local Music Organizer</h2><p><a href="/">All features</a> · <a href="/#guides">Other practical guides</a> · <a href="support">Support</a></p></div>
 </article>
 </main>
 <footer class="footer"><div class="wrap footer-grid"><div><strong>Local Music Organizer</strong><br>Local tools for serious music libraries.</div><div><a href="/">Home</a><a href="/#guides">Guides</a><a href="support">Support</a><a href="privacy">Privacy</a><a href="LocalMusicOrganizer_UserGuide.pdf">User Guide</a></div><div>© 2026 Sergey Belenky</div></div></footer>
+<script id="lmo-demo-player-script">
+(function () {
+  'use strict';
+  document.querySelectorAll('.lmo-demo-trigger[data-youtube-id]').forEach(function (trigger) {
+    var videoId = trigger.dataset.youtubeId;
+    var frame = trigger.closest('.lmo-demo-frame');
+    if (!frame || !/^[a-zA-Z0-9_-]{11}$/.test(videoId || '')) return;
+    trigger.addEventListener('click', function () {
+      var player = document.createElement('iframe');
+      player.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&rel=0';
+      player.title = trigger.dataset.youtubeTitle || 'Local Music Organizer video demonstration';
+      player.setAttribute('allow', 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share');
+      player.setAttribute('allowfullscreen', '');
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.replaceChildren(player);
+    });
+  });
+}());
+</script>
 </body>
 </html>

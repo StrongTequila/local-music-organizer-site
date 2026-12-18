@@ -590,3 +590,144 @@ body.lmo-workspace{--tube-light-level:.62}
   }
 }
 @media(max-width:1499px){.lmo-radio-operation{right:18px}}
+
+/* Advanced local playback — dedicated panel within the existing radio workspace. */
+.lmo-audio-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);gap:clamp(20px,4vw,54px);align-items:center;margin-bottom:34px}
+.lmo-audio-hero h2{max-width:19ch;font-size:clamp(30px,4vw,58px);line-height:1.08;margin:14px 0}
+.lmo-audio-hero .section-lead{max-width:55ch}
+.lmo-audio-chain{padding:clamp(16px,2.5vw,30px);background:var(--studio-surface);border:1px solid var(--studio-border);border-top:3px solid var(--tone-accent);border-radius:8px;display:flex;flex-direction:column;align-items:stretch;gap:0}
+.lmo-audio-chain-label,.lmo-audio-mode-label{font-family:"Space Grotesk",sans-serif;letter-spacing:.11em;font-weight:700;font-size:12px;color:var(--tone-accent-soft)}
+.lmo-audio-chain-label{margin-bottom:15px}
+.lmo-audio-chain>div{border:1px solid var(--studio-border);background:var(--studio-bg);padding:12px 16px;border-radius:4px;display:grid;gap:4px}
+.lmo-audio-chain small,.lmo-audio-chain p{color:var(--muted);font-size:13px;line-height:1.45}
+.lmo-audio-chain p{margin:15px 0 0}.lmo-audio-wire{height:17px;width:2px;background:var(--tone-accent);margin:0 auto}
+.lmo-audio-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lmo-audio-modes .panel{border-top:2px solid var(--tone-accent);min-width:0}
+.lmo-audio-modes .panel h3{margin:.65em 0}
+.lmo-audio-modes .panel p:last-child{margin-bottom:0}
+.lmo-audio-dsd{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lmo-audio-heading{margin:32px 0 14px}
+.lmo-audio-notice,.lmo-audio-detail{margin-top:24px}
+.lmo-audio-feature{border-top:2px solid var(--tone-accent)!important}
+.lmo-rate-panel{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.6fr);gap:24px;align-items:start}
+.lmo-rate-panel .media-preview img{max-height:570px;width:100%;object-fit:contain}
+.lmo-audio-page .media-preview img{width:100%;max-height:min(76vh,1000px);object-fit:contain}
+@media(max-width:850px){.lmo-audio-hero,.lmo-audio-modes,.lmo-audio-dsd,.lmo-rate-panel{grid-template-columns:minmax(0,1fr)}.lmo-audio-hero h2{max-width:none}.lmo-audio-page .media-preview img{max-height:none}.lmo-rate-panel .media-preview img{max-height:580px}}
+/* Charcoal acoustic treatment: original seamless 3D texture, restricted to
+   the audiophile workspace. Solid panels preserve text and screenshot contrast. */
+.lmo-workspace #audiophile{
+ background-image:linear-gradient(90deg,rgba(9,12,15,.42),rgba(9,12,15,.25) 55%,rgba(9,12,15,.38)),url("acoustic-foam.webp?v=20261218");
+ background-size:auto,440px 440px;
+ background-repeat:repeat;
+ background-color:#14171a;
+ border-top:1px solid var(--studio-border);
+}
+.lmo-workspace #audiophile .lmo-audio-hero>div:first-child{
+ padding:clamp(18px,2.5vw,34px);border-radius:6px;
+ background:color-mix(in srgb,var(--studio-surface) 91%,transparent);
+ border:1px solid var(--studio-border);
+}
+.lmo-workspace #audiophile .lmo-audio-heading{
+ display:table;padding:8px 15px;background:var(--studio-surface);border-radius:4px;border:1px solid var(--studio-border);
+}
+@media(max-width:620px){.lmo-workspace #audiophile{background-size:auto,340px 340px}}
+
+/* Mastering-room equipment — brushed titanium, graphite and black glass.
+   No imitation woodwork, hardware ornaments or decorative controls. */
+.lmo-workspace #audiophile {
+  --master-shine:calc(40% + var(--tube-light-level,.69) * 60%);
+  --master-silver:color-mix(in srgb,var(--tone-accent) 16%,#d5dade);
+  --master-metal:repeating-linear-gradient(0deg,#ffffff06 0 1px,#00000009 1px 2px,transparent 2px 4px),linear-gradient(110deg,color-mix(in srgb,var(--master-silver) 43%,var(--studio-surface)),color-mix(in srgb,var(--master-silver) var(--master-shine),var(--studio-surface)) 43%,color-mix(in srgb,var(--master-silver) 48%,var(--studio-surface)));
+  --master-face:linear-gradient(155deg,color-mix(in srgb,var(--studio-surface) 80%,var(--tone-accent) 20%) 0%,var(--studio-surface) 19%,var(--studio-bg) 88%,var(--studio-surface));
+  --master-edge:linear-gradient(170deg,var(--master-silver),color-mix(in srgb,var(--master-silver) 45%,var(--studio-surface)) 19%,var(--studio-border) 48%,var(--studio-bg) 82%,var(--studio-border));
+  background-image:linear-gradient(90deg,rgba(6,9,12,calc(.7 - var(--tube-light-level,.69)*.4)),rgba(6,9,12,calc(.72 - var(--tube-light-level,.69)*.5))),url("acoustic-foam.webp?v=20261218");
+  --master-shadow:0 16px 28px -10px #000e,0 3px 0 #080a0b,inset 0 1px 0 #f3f7ff30,inset 0 -2px 0 #0008;
+  color:var(--tone-ink);
+}
+.lmo-workspace #audiophile :is(.panel,.media-showcase,.lmo-audio-chain),
+.lmo-workspace #audiophile .lmo-audio-hero>div:first-child{
+  border:2px solid transparent;border-radius:8px;
+  background:var(--master-face) padding-box,var(--master-edge) border-box;
+  box-shadow:var(--master-shadow);
+}
+.lmo-workspace #audiophile .lmo-audio-hero{
+  align-items:stretch;gap:clamp(16px,2.2vw,30px);margin-top:8px;
+}
+.lmo-workspace #audiophile .lmo-audio-hero>div:first-child{
+  padding:clamp(24px,3.4vw,48px);
+  border-left:clamp(10px,1.3vw,22px) solid transparent;
+  background:var(--master-face) padding-box,
+    repeating-linear-gradient(90deg,#080b10 0 2px,#6e7984 2px 3px,#303943 3px 6px,#11161b 6px 8px) left top / 24px 100% no-repeat border-box,
+    var(--master-edge) border-box;
+}
+.lmo-workspace #audiophile .lmo-audio-hero h2{max-width:19ch;font-size:clamp(30px,3.75vw,55px);letter-spacing:-.035em}
+.lmo-workspace #audiophile .lmo-audio-hero .badge{background:transparent;border:0;padding:0;color:var(--tone-accent-soft);text-transform:uppercase;letter-spacing:.13em;font-size:11px}
+.lmo-workspace #audiophile .lmo-audio-chain{
+  padding:0 clamp(16px,2vw,28px) 22px;justify-content:center;overflow:hidden;
+}
+.lmo-workspace #audiophile .lmo-audio-chain-label,
+.lmo-workspace #audiophile .lmo-audio-mode-label{
+  color:#20262c;letter-spacing:.15em;text-shadow:0 1px 0 #ffffff60;
+  background:var(--master-metal);font-weight:800;font-size:12px;
+  border-bottom:2px solid #080c10;box-shadow:0 4px 8px #0008,inset 0 1px 0 #f6f8fa85;
+}
+.lmo-workspace #audiophile .lmo-audio-chain-label{
+  display:block;margin:0 calc(-1 * clamp(16px,2vw,28px)) 22px;
+  padding:13px clamp(16px,2vw,28px);
+}
+.lmo-workspace #audiophile .lmo-audio-chain>div{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--studio-surface) 80%,var(--tone-accent)),var(--studio-bg) 27%,var(--studio-bg) 85%,var(--studio-surface));
+  border:1px solid #495b66;border-top-color:#111920;border-radius:4px;
+  box-shadow:inset 0 3px 8px #000d,0 1px 0 #dbe8ed25;
+}
+.lmo-workspace #audiophile .lmo-audio-chain>div strong{color:var(--tone-ink)}
+.lmo-workspace #audiophile .lmo-audio-chain>div small{color:var(--tone-muted)}
+.lmo-workspace #audiophile .lmo-audio-wire{background:var(--tone-accent);width:2px;box-shadow:0 0 7px color-mix(in srgb,var(--tone-accent) 45%,transparent)}
+.lmo-workspace #audiophile .lmo-audio-modes{gap:16px}
+.lmo-workspace #audiophile .lmo-audio-modes .panel{padding:0 22px 22px;overflow:hidden}
+.lmo-workspace #audiophile .lmo-audio-mode-label{
+ display:block;margin:0 -22px 22px;padding:14px 22px;border-radius:4px 4px 0 0;
+}
+.lmo-workspace #audiophile .lmo-audio-heading{
+ display:block;background:none;border:0;border-radius:0;padding:0 0 10px;
+ color:var(--tone-ink);text-shadow:0 2px 4px #000;
+ border-bottom:1px solid #8e989e;box-shadow:0 1px 0 #000;
+}
+.lmo-workspace #audiophile .media-showcase{
+ border-top:7px solid transparent;
+ background:var(--master-face) padding-box,var(--master-metal) border-box;
+}
+.lmo-workspace #audiophile .media-preview{
+ border:5px solid #11171d;border-top-color:#090c10;border-bottom-color:#303b44;
+ border-radius:6px;box-shadow:0 0 0 1px #5f6b75,0 6px 16px #000a;
+ background:#080b0f;overflow:hidden;
+}
+.lmo-workspace #audiophile .media-tab,
+.lmo-workspace #audiophile .button.secondary{
+ background:linear-gradient(var(--studio-border),var(--studio-surface));border:1px solid var(--studio-border);
+ border-radius:4px;color:var(--tone-ink);box-shadow:0 2px 3px #0008,inset 0 1px 0 #ffffff18;
+}
+.lmo-workspace #audiophile .media-tab.active{
+ color:var(--tone-accent-soft);background:var(--tone-active);border-color:var(--tone-accent);
+ box-shadow:inset 0 0 8px #000d,0 0 5px #a9d1df31;
+}
+.lmo-workspace #audiophile .button:not(.secondary){
+ color:#171d23;background:var(--master-metal);border:1px solid #c7ced4;border-radius:4px;
+ box-shadow:0 3px 6px #0009,inset 0 1px 0 #fff8;
+}
+.lmo-workspace #audiophile :is(p,li,.section-lead,.media-caption){color:var(--tone-muted)}
+.lmo-workspace #audiophile :is(h2,h3,.media-caption strong){color:var(--tone-ink)}
+.lmo-workspace #audiophile a:not(.button):not(.media-preview){color:var(--tone-link)}
+.lmo-workspace #features .lmo-audio-feature{
+ border:2px solid transparent!important;border-left:9px solid transparent!important;border-radius:8px!important;
+ background:linear-gradient(155deg,color-mix(in srgb,var(--studio-surface) 85%,var(--tone-accent)),var(--studio-bg)) padding-box,
+ repeating-linear-gradient(90deg,#0c1116 0 2px,#77828c 2px 3px,#303943 3px 6px,#161b20 6px 8px) left top / 10px 100% no-repeat border-box,
+ linear-gradient(155deg,var(--tone-accent),var(--studio-border) 55%,var(--studio-bg)) border-box;
+ box-shadow:0 9px 18px #0008;
+}
+@media(max-width:620px){
+ .lmo-workspace #audiophile .lmo-audio-hero{margin-top:0}
+ .lmo-workspace #audiophile .lmo-audio-hero>div:first-child{padding:22px}
+ .lmo-workspace #audiophile .lmo-audio-modes .panel{padding-inline:17px}
+ .lmo-workspace #audiophile .lmo-audio-mode-label{margin-inline:-17px;padding-inline:17px}
+}

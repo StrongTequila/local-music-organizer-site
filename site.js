@@ -59,7 +59,7 @@
     ["26-live-spectrum-classic-queue.jpg", "Classic Live Spectrum — Current Queue over the analyzer", 4200, 2360],
     ["27-live-spectrum-classic-artist.jpg", "Classic Live Spectrum — Track Card with artwork and playback metadata", 4196, 2366],
     ["28-live-spectrum-classic-playlist.jpg", "Classic Live Spectrum — Music.app playlist tree opened over the analyzer", 4198, 2372],
-    ["29-mini-player.jpg", "Elektronika Mini Player — compact stereo level meters and playback controls", 1728, 468],
+    ["29-mini-player.jpg", "Elektronika Mini Player — updated compact stereo meters and transport", 1740, 486],
     ["30-glass-plyer.jpg", "Glass Live Spectrum — LIVE field with Floor Glow and Glow Drop", 4736, 2668],
     ["30.1-glass-plyer.jpg", "Glass — alternate LIVE look", 4558, 2568],
     ["31-glass-plyer.jpg", "Glass Live Spectrum — LIVE field over the structural grid floor", 4552, 2568],
@@ -69,16 +69,25 @@
     ["35-glass-plyer.jpg", "Glass Live Spectrum — WAVE presentation with the separate Floor EQ enabled", 4552, 2568],
     ["36-glass-plyer.jpg", "Glass Live Spectrum — OUTLINE presentation on the structural grid", 4542, 2570],
     ["36.1-glass-plyer.jpg", "Glass — ROWS OUTLINE", 4742, 2664],
-    ["37-glass-plyer.jpg", "Glass Live Spectrum — restrained LIVE presentation with transparent prism depth", 1416, 654]
+    ["37-glass-plyer.jpg", "Glass Live Spectrum — restrained LIVE presentation with transparent prism depth", 1416, 654],
+    ["10.1-repair-convert-format.jpg", "Repair / Convert — Output Sample Rate and custom frequency", 1198, 1744],
+    ["25.1-live-spectrum.full.jpg", "ORIGINAL — full-screen Spectrum Only with enlarged artwork", 5120, 2880],
+    ["25.2-live-spectrum-full.jpg", "ORIGINAL — full-screen Spectrum Only, alternate spectrum view", 5118, 2880],
+    ["38-audio-settings.jpg", "Audio Settings — Standard playback and device selection", 2104, 1638],
+    ["39-audio-settings.jpg", "Audio Settings — Reference playback and hardware matching", 2104, 1388],
+    ["40-audio-settings.jpg", "Audio Settings — Strict PCM and output device selection", 2112, 1396],
+    ["41-player-open-files.jpg", "GLASS — shared Playlists browser and Open Audio Files", 3804, 2144]
   ].map(([file, title, width, height]) => ({ file, title, width, height }));
 
   const revision = "20261123duplicates";
   const updatedShots = new Set(["17-quality-duplicates.jpg", "24-live-spectrum-options.jpg", "24.1-live-spectrum-options.jpg", "25-live-spectrum.jpg"]);
   const release298Shots = new Set(["8-health-check.jpg", "8.1-health-check.jpg", "12.1-repair-convert-gain.jpg", "12.2-repair-convert-gain.jpg", "12.3-repair-convert-gain.jpg", "22-Audio-Authenticity-Analyzer.jpg"]);
   const audioWorkflowShots = new Set(["12.1-repair-convert-gain.jpg", "12.2-repair-convert-gain.jpg", "12.3-repair-convert-gain.jpg", "16-repair-convert-vinyl-decklinker.jpg", "17-quality-duplicates.jpg", "19-audio-inspector-lossless.jpg", "19.1-audio-inspector-more-info.jpg", "19.1-audio-inspector-more-info2.jpg", "20.0.1.-audio-inspector-compare-ab.jpg", "20.0.2.-audio-inspector-compare-waveform.jpg", "20.0.3.-audio-inspector-audiointegrity.jpg", "20.0.3.-audio-inspector-balance.jpg", "20.1-audio-inspector-dr.jpg", "22-Audio-Authenticity-Analyzer.jpg"]);
-  const assetSuffix = file => `?v=${audioWorkflowShots.has(file) ? "20261210audio" : /^8(?:\.[1-6])?-health-check\.jpg$/.test(file) ? "20261206health" : file === "1.1-settings.jpg" ? "20261204audit" : release298Shots.has(file) ? "20261204r298" : updatedShots.has(file) ? "20261127r061" : revision}`;
+  const audiophileShots = new Set(["10.1-repair-convert-format.jpg", "25.1-live-spectrum.full.jpg", "25.2-live-spectrum-full.jpg", "29-mini-player.jpg", "38-audio-settings.jpg", "39-audio-settings.jpg", "40-audio-settings.jpg", "41-player-open-files.jpg"]);
+  const assetSuffix = file => `?v=${audiophileShots.has(file) ? "20261218audiophile" : audioWorkflowShots.has(file) ? "20261210audio" : /^8(?:\.[1-6])?-health-check\.jpg$/.test(file) ? "20261206health" : file === "1.1-settings.jpg" ? "20261204audit" : release298Shots.has(file) ? "20261204r298" : updatedShots.has(file) ? "20261127r061" : revision}`;
   const previewSource = file => "screenshots/" + file + assetSuffix(file);
-  const originalDimensions = {"1-settings.jpg":[3274,1332],"1.1-settings.jpg":[3450,2268],"1.2-settings.jpg":[3286,1352],"10-repair-convert-format.jpg":[4432,2480],"11-repair-convert-format.jpg":[3600,2456],"12-repair-convert-format.jpg":[3596,2456],"12.1-repair-convert-gain.jpg":[4380,2660],"12.2-repair-convert-gain.jpg":[4378,2658],"12.3-repair-convert-gain.jpg":[4380,2656],"13-playlist-compare.jpg":[3606,2452],"14-track-usage.jpg":[3602,2450],"15-file-maintenance.jpg":[4638,2662],"15.1-file-maintenance-result.jpg":[4426,2488],"15.2-file-maintenance-process.jpg":[4638,2662],"16-repair-convert-vinyl-decklinker.jpg":[4380,2660],"17-quality-duplicates.jpg":[4376,2578],"17.1-quality-duplicates.jpg":[3404,2076],"17.2-quality-duplicates.jpg":[3406,2078],"18-shuffle-builder.jpg":[3604,2450],"19-audio-inspector-lossless.jpg":[4380,2662],"19.1-audio-inspector-more-info.jpg":[4380,2662],"19.1-audio-inspector-more-info2.jpg":[4378,2662],"2-library-dashboard.jpg":[3604,2454],"20.0.1.-audio-inspector-compare-ab.jpg":[4380,2658],"20.0.2.-audio-inspector-compare-waveform.jpg":[4380,2656],"20.0.3.-audio-inspector-audiointegrity.jpg":[4380,2660],"20.0.3.-audio-inspector-balance.jpg":[4380,2660],"20.1-audio-inspector-dr.jpg":[4378,2578],"21-file-search-result.jpg":[3600,2454],"22-Audio-Authenticity-Analyzer.jpg":[4380,2662],"24-live-spectrum-options.jpg":[4308,2262],"24.1-live-spectrum-options.jpg":[4160,2262],"25-live-spectrum.jpg":[4002,2256],"26-live-spectrum-classic-queue.jpg":[4200,2360],"26-live-spectrum-classic.jpg":[4202,2366],"27-live-spectrum-classic-artist.jpg":[4196,2366],"28-live-spectrum-classic-playlist.jpg":[4198,2372],"29-mini-player.jpg":[1728,468],"3-library-dashboard-result.jpg":[3600,2456],"3.1-library-dashboard-result.jpg":[3600,2454],"3.2-library-dashboard-result.jpg":[3600,2452],"3.3-library-dashboard-result.jpg":[3600,2458],"3.4-library-dashboard-result.jpg":[3598,2452],"3.5-library-dashboard-empty-artist.jpg":[4352,2456],"3.6-library-dashboard-empty-artistfix.jpg":[4354,2458],"30-glass-plyer.jpg":[4736,2668],"30.1-glass-plyer.jpg":[4558,2568],"31-glass-plyer.jpg":[4552,2568],"32-glass-plyer.jpg":[4732,2674],"33-glass-plyer.jpg":[4736,2672],"34-glass-plyer.jpg":[4742,2666],"35-glass-plyer.jpg":[4552,2568],"36-glass-plyer.jpg":[4542,2570],"36.1-glass-plyer.jpg":[4742,2664],"37-glass-plyer.jpg":[1416,654],"4-library-map-result.jpg":[3598,2454],"5-playlist-duplicate-result.jpg":[3606,2452],"6-playlist-duplicate-edit.jpg":[3604,2456],"7-library-duplicates.jpg":[4544,2668],"7.1-library-duplicates.jpg":[4056,1766],"7.2-library-duplicates.jpg":[1894,1490],"8-health-check.jpg":[4542,2660],"8.1-health-check.jpg":[4540,2660],"8.2-health-check.jpg":[696,824],"8.3-health-check.jpg":[1946,1482],"8.4-health-check.jpg":[4542,2660],"8.5-health-check.jpg":[4544,2664],"8.6-health-check.jpg":[4546,2662],"9-artwork-check.jpg":[3602,2458],"quality-duplicates-christin-stark-match.jpg":[2048,238],"quality-duplicates-find-both-finder.jpg":[2048,189]};
+  const originalDimensions = {"1-settings.jpg":[3274,1332],"1.1-settings.jpg":[3450,2268],"1.2-settings.jpg":[3286,1352],"10-repair-convert-format.jpg":[4432,2480],"11-repair-convert-format.jpg":[3600,2456],"12-repair-convert-format.jpg":[3596,2456],"12.1-repair-convert-gain.jpg":[4380,2660],"12.2-repair-convert-gain.jpg":[4378,2658],"12.3-repair-convert-gain.jpg":[4380,2656],"13-playlist-compare.jpg":[3606,2452],"14-track-usage.jpg":[3602,2450],"15-file-maintenance.jpg":[4638,2662],"15.1-file-maintenance-result.jpg":[4426,2488],"15.2-file-maintenance-process.jpg":[4638,2662],"16-repair-convert-vinyl-decklinker.jpg":[4380,2660],"17-quality-duplicates.jpg":[4376,2578],"17.1-quality-duplicates.jpg":[3404,2076],"17.2-quality-duplicates.jpg":[3406,2078],"18-shuffle-builder.jpg":[3604,2450],"19-audio-inspector-lossless.jpg":[4380,2662],"19.1-audio-inspector-more-info.jpg":[4380,2662],"19.1-audio-inspector-more-info2.jpg":[4378,2662],"2-library-dashboard.jpg":[3604,2454],"20.0.1.-audio-inspector-compare-ab.jpg":[4380,2658],"20.0.2.-audio-inspector-compare-waveform.jpg":[4380,2656],"20.0.3.-audio-inspector-audiointegrity.jpg":[4380,2660],"20.0.3.-audio-inspector-balance.jpg":[4380,2660],"20.1-audio-inspector-dr.jpg":[4378,2578],"21-file-search-result.jpg":[3600,2454],"22-Audio-Authenticity-Analyzer.jpg":[4380,2662],"24-live-spectrum-options.jpg":[4308,2262],"24.1-live-spectrum-options.jpg":[4160,2262],"25-live-spectrum.jpg":[4002,2256],"26-live-spectrum-classic-queue.jpg":[4200,2360],"26-live-spectrum-classic.jpg":[4202,2366],"27-live-spectrum-classic-artist.jpg":[4196,2366],"28-live-spectrum-classic-playlist.jpg":[4198,2372],"29-mini-player.jpg":[1740,486],"3-library-dashboard-result.jpg":[3600,2456],"3.1-library-dashboard-result.jpg":[3600,2454],"3.2-library-dashboard-result.jpg":[3600,2452],"3.3-library-dashboard-result.jpg":[3600,2458],"3.4-library-dashboard-result.jpg":[3598,2452],"3.5-library-dashboard-empty-artist.jpg":[4352,2456],"3.6-library-dashboard-empty-artistfix.jpg":[4354,2458],"30-glass-plyer.jpg":[4736,2668],"30.1-glass-plyer.jpg":[4558,2568],"31-glass-plyer.jpg":[4552,2568],"32-glass-plyer.jpg":[4732,2674],"33-glass-plyer.jpg":[4736,2672],"34-glass-plyer.jpg":[4742,2666],"35-glass-plyer.jpg":[4552,2568],"36-glass-plyer.jpg":[4542,2570],"36.1-glass-plyer.jpg":[4742,2664],"37-glass-plyer.jpg":[1416,654],"4-library-map-result.jpg":[3598,2454],"5-playlist-duplicate-result.jpg":[3606,2452],"6-playlist-duplicate-edit.jpg":[3604,2456],"7-library-duplicates.jpg":[4544,2668],"7.1-library-duplicates.jpg":[4056,1766],"7.2-library-duplicates.jpg":[1894,1490],"8-health-check.jpg":[4542,2660],"8.1-health-check.jpg":[4540,2660],"8.2-health-check.jpg":[696,824],"8.3-health-check.jpg":[1946,1482],"8.4-health-check.jpg":[4542,2660],"8.5-health-check.jpg":[4544,2664],"8.6-health-check.jpg":[4546,2662],"9-artwork-check.jpg":[3602,2458],"quality-duplicates-christin-stark-match.jpg":[2048,238],"quality-duplicates-find-both-finder.jpg":[2048,189]};
+  Object.assign(originalDimensions,{"10.1-repair-convert-format.jpg": [1198, 1744], "25.1-live-spectrum.full.jpg": [5120, 2880], "25.2-live-spectrum-full.jpg": [5118, 2880], "29-mini-player.jpg": [1740, 486], "38-audio-settings.jpg": [2104, 1638], "39-audio-settings.jpg": [2104, 1388], "40-audio-settings.jpg": [2112, 1396], "41-player-open-files.jpg": [3804, 2144]});
   const gallery = document.getElementById("gallery");
   const modal = document.getElementById("modal");
   const modalImage = document.getElementById("modalImage");
@@ -108,7 +117,7 @@
       image.height = item.height;
       image.loading = index < 4 ? "eager" : "lazy";
       image.decoding = "async";
-      image.src = previewSource(item.file);
+      image.src = audiophileShots.has(item.file) ? "screenshots/thumbs/" + item.file + assetSuffix(item.file) : previewSource(item.file);
 
       const zoomHint = document.createElement("span");
       zoomHint.className = "zoom-hint";
@@ -130,7 +139,7 @@
     });
 
     gallery.replaceChildren(fragment);
-    // A small, topic-filtered gallery replaces the long 68-card stream.
+    // A small, topic-filtered gallery replaces the long screenshot stream.
     // All cards retain their original DOM indices and full-resolution links.
     const controls = document.getElementById("gallery-controls");
     const filters = document.getElementById("gallery-filters");
@@ -141,14 +150,15 @@
       const cards = Array.from(gallery.children);
       const range = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);
       const groups = [
-        ["All screenshots", range(0,67)],
+        ["All screenshots", range(0,screenshots.length-1)],
         ["Library & Setup", range(0,10)],
         ["Duplicates", [...range(11,15), ...range(36,38)]],
         ["Health & Artwork", range(16,23)],
-        ["Convert & Maintenance", [...range(24,29), ...range(32,35)]],
+        ["Convert & Maintenance", [...range(24,29), ...range(32,35),68]],
         ["Playlists & File Search", [30,31,39,48]],
         ["Audio Inspector", [...range(40,47),49]],
-        ["Players", range(50,67)]
+        ["Players", [...range(50,67),69,70,74]],
+        ["Audiophile playback", range(71,74)]
       ];
       const small = window.matchMedia("(max-width: 620px)");
       let pageSize = small.matches ? 3 : 6;
