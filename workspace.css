@@ -731,3 +731,10 @@ body.lmo-workspace{--tube-light-level:.62}
  .lmo-workspace #audiophile .lmo-audio-modes .panel{padding-inline:17px}
  .lmo-workspace #audiophile .lmo-audio-mode-label{margin-inline:-17px;padding-inline:17px}
 }
+
+/* Direct advanced playback destination, visible with all groups collapsed. */
+.lmo-workspace-nav .lmo-nav-direct{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;padding:10px 9px 7px;border-radius:3px;color:var(--tone-accent-soft,#e9cf95);font-size:11px;font-weight:650;letter-spacing:.085em;text-transform:uppercase;text-decoration:none;line-height:1.45}
+.lmo-workspace-nav .lmo-nav-direct span{font-size:16px;line-height:1}
+.lmo-workspace-nav .lmo-nav-direct:hover,.lmo-workspace-nav .lmo-nav-direct[aria-current="page"]{background:var(--tone-active,#3c3930);color:var(--tone-accent-soft,#e9cf95)}
+.lmo-workspace-nav .lmo-nav-direct[aria-current="page"]{box-shadow:inset 3px 0 var(--tone-accent,#e3c687)}
+.lmo-workspace-nav .lmo-nav-direct:focus-visible{outline:2px solid var(--tone-accent,#e3c687);outline-offset:-2px}
