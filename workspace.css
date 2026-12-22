@@ -747,3 +747,19 @@ body.lmo-workspace{--tube-light-level:.62}
     top:14px;
   }
 }
+
+/* Ambient valve illumination: paint only, no layout or pointer changes. */
+.lmo-workspace .lmo-gap-tube::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -28% -78% -12%;
+  background: radial-gradient(ellipse at 50% 48%, rgba(255,196,94,.29) 0%, rgba(255,181,67,.17) 24%, rgba(255,168,54,.075) 45%, rgba(255,159,45,.025) 61%, transparent 76%);
+  opacity: var(--tube-light-level,.62);
+  transition: opacity 650ms ease;
+}
+.lmo-workspace.lmo-tubes-off .lmo-gap-tube::before { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .lmo-workspace .lmo-gap-tube::before { transition: none; }
+}
