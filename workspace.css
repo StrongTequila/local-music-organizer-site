@@ -738,3 +738,12 @@ body.lmo-workspace{--tube-light-level:.62}
 .lmo-workspace-nav .lmo-nav-direct:hover,.lmo-workspace-nav .lmo-nav-direct[aria-current="page"]{background:var(--tone-active,#3c3930);color:var(--tone-accent-soft,#e9cf95)}
 .lmo-workspace-nav .lmo-nav-direct[aria-current="page"]{box-shadow:inset 3px 0 var(--tone-accent,#e3c687)}
 .lmo-workspace-nav .lmo-nav-direct:focus-visible{outline:2px solid var(--tone-accent,#e3c687);outline-offset:-2px}
+
+/* Desktop instrument clearance; preserve the existing toolbar height. */
+@media (min-width:1800px) and (pointer:fine) {
+  .lmo-workspace .lmo-workspace-toolbar.lmo-circuit-ready #lmo-clock-top-slot,
+  .lmo-workspace .lmo-workspace-toolbar.lmo-circuit-ready .lmo-toolbar-actions {
+    position:relative;
+    top:14px;
+  }
+}
