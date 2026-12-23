@@ -563,12 +563,31 @@
       let meterMode="vu";
       try{const saved=localStorage.getItem(meterKey);if(["vu","peak","off"].includes(saved))meterMode=saved;}catch(_){}
       const motion=()=>instrument.classList.toggle("lmo-vu-playing",meterMode!=="off" && !compact.matches && !document.hidden && !reduced.matches);
+      const needles=Array.from(instrument.querySelectorAll(".lmo-vu-needle"));
+      let meterRelease=[];
       function setMeterMode(value,save=true){
         if(!["vu","peak","off"].includes(value))return;
+        if(value===meterMode && save)return;
+        // Sample each needle before removing its running CSS animation.
+        const release=value==="off" && meterMode!=="off" &&
+          instrument.classList.contains("lmo-vu-playing") &&
+          !reduced.matches && !compact.matches && !document.hidden;
+        const positions=release?needles.map(needle=>getComputedStyle(needle).transform):[];
+        meterRelease.forEach(animation=>animation.cancel());
+        meterRelease=[];
         meterMode=value;instrument.dataset.meterMode=value;
         meterButtons.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.meterMode===value)));
         instrument.querySelector(".lmo-vu-bank")?.setAttribute("aria-label",value==="off"?"Analogue meters stopped. No audio is measured.":"Simulated "+(value==="vu"?"VU":"peak")+" meter movement. No audio is measured.");
         motion();
+        if(release){
+          meterRelease=needles.map((needle,index)=>{
+            const animation=needle.animate(
+              [{transform:positions[index]},{transform:"rotate(-54deg)"}],
+              {duration:850,easing:"cubic-bezier(0.16,0.65,0.32,1)"}
+            );
+            return animation;
+          });
+        }
         if(save)try{localStorage.setItem(meterKey,value);}catch(_){}
       }
       meterButtons.forEach(button=>button.addEventListener("click",()=>setMeterMode(button.dataset.meterMode)));
@@ -590,7 +609,7 @@
         motion();
       };
       document.addEventListener("visibilitychange",motion);
-      reduced.addEventListener?.("change",motion);
+      reduced.addEventListener?.("change",()=>{if(reduced.matches){meterRelease.forEach(animation=>animation.cancel());meterRelease=[];}motion();});
       compact.addEventListener?.("change",adaptInstrument);
       eqCompact.addEventListener?.("change",adaptInstrument);
       adaptInstrument();
