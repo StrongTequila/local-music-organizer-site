@@ -471,6 +471,18 @@ body.lmo-workspace{--tube-light-level:.62}
 @media(max-width:900px),(max-width:950px) and (pointer:coarse){.lmo-retro-panel{grid-template-columns:minmax(0,1fr)}.lmo-radio-cities{font-size:8px}.lmo-radio-cities span:nth-child(even){display:none}.lmo-retro-dial{--radio-track-height:120px}}
 @media(max-width:620px){.lmo-radio-glass{display:none}.lmo-retro-dial{--radio-track-height:25px}.lmo-tuner-bands{font-size:7px}.lmo-radio-note{display:none}.lmo-retro-dial-head{font-size:8px}.lmo-tuner-readout{margin:4px 0 5px}}
 
+/* The clock position is selected from the actual available toolbar width. */
+.lmo-workspace-toolbar.lmo-clock-in-toolbar{flex-wrap:nowrap}
+.lmo-clock-in-toolbar .lmo-toolbar-leading{min-width:140px}
+.lmo-clock-in-toolbar #lmo-clock-top-slot{flex-shrink:1;min-width:220px}
+@media(min-width:901px) and (max-width:1499px){
+ .lmo-workspace-toolbar.lmo-clock-in-toolbar #lmo-clock-top-slot{flex-basis:311px}
+ .lmo-retro-panel.lmo-clock-in-toolbar{grid-template-columns:minmax(0,1fr) 135px}
+}
+@media(min-width:901px) and (max-width:1100px){
+ .lmo-retro-panel.lmo-clock-in-toolbar{grid-template-columns:minmax(0,1fr)}
+}
+
 /* Keep the top clock on the same row as the original controls on laptops. */
 @media(min-width:1500px) and (max-width:1799px){
  .lmo-workspace-toolbar{padding-inline:18px;gap:8px}

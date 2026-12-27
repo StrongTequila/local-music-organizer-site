@@ -200,12 +200,19 @@
         clock.setAttribute("aria-label","Local time "+value.slice(0,2)+":"+value.slice(2,4)+":"+value.slice(4));
       }
       const clockCompact=matchMedia("(max-width: 900px), (max-width: 950px) and (pointer: coarse)");
-      const clockTop=matchMedia("(min-width:1500px)");
       const clockWrap=document.getElementById("lmo-retro-clock");
       const topSlot=document.getElementById("lmo-clock-top-slot"),compactSlot=document.getElementById("lmo-clock-compact-slot");
+      const leading=toolbar.querySelector(".lmo-toolbar-leading"),actions=toolbar.querySelector(".lmo-toolbar-actions");
       function placeClock(){
-        const top=clockTop.matches;
-        (top?topSlot:compactSlot).appendChild(clockWrap);
+        const style=getComputedStyle(toolbar);
+        const available=toolbar.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+        const gap=parseFloat(style.columnGap)||0;
+        const minimumLeading=parseFloat(getComputedStyle(leading).minWidth)||160;
+        const top=!clockCompact.matches && available>=minimumLeading+actions.getBoundingClientRect().width+220+2*gap;
+        const slot=top?topSlot:compactSlot;
+        if(clockWrap.parentNode!==slot)slot.appendChild(clockWrap);
+        toolbar.classList.toggle("lmo-clock-in-toolbar",top);
+        retro.classList.toggle("lmo-clock-in-toolbar",top);
         topSlot.hidden=!top;compactSlot.hidden=top||clockCompact.matches;
         clockWrap.hidden=clockCompact.matches;
       }
@@ -216,7 +223,12 @@
       }
       document.addEventListener("visibilitychange",()=>{clockVisibility();scheduleProgress();});
       clockCompact.addEventListener?.("change",clockVisibility);
-      clockTop.addEventListener?.("change",clockVisibility);
+      window.addEventListener("resize",placeClock,{passive:true});
+      if(typeof ResizeObserver!=="undefined"){
+        const clockLayoutObserver=new ResizeObserver(placeClock);
+        clockLayoutObserver.observe(toolbar);
+        clockLayoutObserver.observe(actions);
+      }
       window.addEventListener("pagehide",()=>{if(clockTimer)clearInterval(clockTimer);clockTimer=0;});
       window.addEventListener("pageshow",clockVisibility);
       retro.hidden=false;
