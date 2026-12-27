@@ -779,19 +779,19 @@ body.lmo-workspace{--tube-light-level:.62}
 /* EM84 + mechanical visit counter: a single instrument bay. */
 .lmo-retro-aux {
   min-width:0; display:flex; flex-direction:column; align-items:center;
-  justify-content:center; align-self:stretch; gap:3px;
+  justify-content:center; align-self:stretch; gap:1px;
   padding-left:10px; border-left:1px solid #4b4c51; box-sizing:border-box;
 }
 .lmo-retro-aux .lmo-retro-eye {
-  width:100%; max-width:192px; min-width:0; display:grid;
+  width:100%; max-width:264px; min-width:0; display:grid;
   padding:0; border:0; gap:0; justify-items:center;
 }
-.lmo-retro-aux .lmo-retro-eye svg { width:100%; height:49px; max-height:49px; display:block; }
+.lmo-retro-aux .lmo-retro-eye svg { width:100%; height:68px; max-height:68px; display:block; }
 .lmo-retro-aux .lmo-retro-label { gap:5px; white-space:nowrap; font-size:9px; letter-spacing:.045em; }
 .lmo-retro-aux .lmo-retro-label span { font-size:8px; }
 .lmo-retro-aux #lmo-eye-percent { flex:none; }
 .lmo-visit-counter {
-  width:100%; min-width:0; max-width:310px; position:relative;
+  width:87%; min-width:0; max-width:270px; position:relative;
   margin:0; padding:0; isolation:isolate;
 }
 #lmo-visit-canvas { display:block; width:100%; height:auto; aspect-ratio:2.22; touch-action:pan-y; }
@@ -820,9 +820,10 @@ body.lmo-workspace{--tube-light-level:.62}
 @media (max-width:620px), (max-width:950px) and (pointer:coarse) {
   .lmo-workspace .lmo-retro-panel,
   .lmo-workspace .lmo-retro-panel.lmo-clock-in-toolbar { grid-template-columns:minmax(0,1fr); row-gap:4px; }
-  .lmo-retro-aux { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); max-width:450px; width:100%; justify-self:center; padding:0; border-left:0; gap:7px; }
-  .lmo-retro-aux .lmo-retro-eye { max-width:178px; }
-  .lmo-retro-aux .lmo-retro-eye svg { max-height:45px; }
+  .lmo-retro-aux { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:450px; width:100%; justify-self:center; padding:0; border-left:0; gap:7px; }
+  .lmo-retro-aux .lmo-retro-eye { max-width:210px; }
+  .lmo-retro-aux .lmo-retro-eye svg { height:auto; max-height:62px; }
+  .lmo-visit-counter { width:100%; }
   .lmo-retro-aux .lmo-retro-label { gap:3px; font-size:8px; letter-spacing:0; }
   .lmo-retro-aux .lmo-retro-label span { font-size:7px; letter-spacing:0; }
 }
