@@ -775,3 +775,54 @@ body.lmo-workspace{--tube-light-level:.62}
 @media (prefers-reduced-motion: reduce) {
   .lmo-workspace .lmo-gap-tube::before { transition: none; }
 }
+
+/* EM84 + mechanical visit counter: a single instrument bay. */
+.lmo-retro-aux {
+  min-width:0; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; align-self:stretch; gap:3px;
+  padding-left:10px; border-left:1px solid #4b4c51; box-sizing:border-box;
+}
+.lmo-retro-aux .lmo-retro-eye {
+  width:100%; max-width:192px; min-width:0; display:grid;
+  padding:0; border:0; gap:0; justify-items:center;
+}
+.lmo-retro-aux .lmo-retro-eye svg { width:100%; height:49px; max-height:49px; display:block; }
+.lmo-retro-aux .lmo-retro-label { gap:5px; white-space:nowrap; font-size:9px; letter-spacing:.045em; }
+.lmo-retro-aux .lmo-retro-label span { font-size:8px; }
+.lmo-retro-aux #lmo-eye-percent { flex:none; }
+.lmo-visit-counter {
+  width:100%; min-width:0; max-width:310px; position:relative;
+  margin:0; padding:0; isolation:isolate;
+}
+#lmo-visit-canvas { display:block; width:100%; height:auto; aspect-ratio:2.22; touch-action:pan-y; }
+#lmo-visit-reset {
+  position:absolute; left:9%; top:34%; width:19%; height:43%;
+  border:0; padding:0; margin:0; background:transparent; color:transparent;
+  opacity:0; pointer-events:none; border-radius:4px;
+}
+#lmo-visit-reset:focus-visible { opacity:1; outline:2px solid #d6bd8b; outline-offset:3px; }
+#lmo-visit-accessible { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(100%); }
+#lmo-visit-notice { display:none; font-size:10px; line-height:1.2; color:#e4c28e; text-align:center; }
+@media (min-width:1101px) {
+  .lmo-workspace .lmo-retro-panel { --visit-bay:clamp(246px,19.5vw,306px); grid-template-columns:minmax(0,1fr) var(--visit-bay) minmax(220px,277.5px); }
+  .lmo-workspace .lmo-retro-panel.lmo-clock-in-toolbar { grid-template-columns:minmax(0,1fr) var(--visit-bay); }
+}
+@media (min-width:901px) and (max-width:1100px) and (pointer:fine),
+       (min-width:951px) and (max-width:1100px) {
+  .lmo-workspace .lmo-retro-panel { grid-template-columns:minmax(0,1fr) 226px; }
+  .lmo-workspace .lmo-retro-panel.lmo-clock-in-toolbar { grid-template-columns:minmax(0,1fr) 226px; }
+  .lmo-workspace .lmo-retro-panel:not(.lmo-clock-in-toolbar) #lmo-clock-compact-slot:not([hidden]) { grid-column:2; justify-self:stretch; min-width:0; }
+}
+@media (min-width:621px) and (max-width:900px) and (pointer:fine) {
+  .lmo-workspace .lmo-retro-panel,
+  .lmo-workspace .lmo-retro-panel.lmo-clock-in-toolbar { grid-template-columns:minmax(0,1fr) 210px; column-gap:8px; }
+}
+@media (max-width:620px), (max-width:950px) and (pointer:coarse) {
+  .lmo-workspace .lmo-retro-panel,
+  .lmo-workspace .lmo-retro-panel.lmo-clock-in-toolbar { grid-template-columns:minmax(0,1fr); row-gap:4px; }
+  .lmo-retro-aux { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); max-width:450px; width:100%; justify-self:center; padding:0; border-left:0; gap:7px; }
+  .lmo-retro-aux .lmo-retro-eye { max-width:178px; }
+  .lmo-retro-aux .lmo-retro-eye svg { max-height:45px; }
+  .lmo-retro-aux .lmo-retro-label { gap:3px; font-size:8px; letter-spacing:0; }
+  .lmo-retro-aux .lmo-retro-label span { font-size:7px; letter-spacing:0; }
+}

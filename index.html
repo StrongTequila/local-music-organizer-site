@@ -103,7 +103,7 @@
 #health-workflows .media-showcase-head > div{min-width:0}
 #health-workflows .media-tabs{justify-content:flex-start}
 </style>
-<link rel="stylesheet" href="workspace.css?v=20261227clocklayout">
+<link rel="stylesheet" href="workspace.css?v=20261227visitcounter">
 <link rel="stylesheet" href="circuit-search.css?v=20261218ranked">
 <meta name="directree-verify" content="directree-verify=cbdfe0645703f324fa203ac0c4b467f7">
 <style id="lmo-editorial-compact">@media(max-width:370px){.resource-logo-grid .lmo-editorial-link .resource-brand-lockup{gap:4px;min-width:0;max-width:100%;flex-direction:column;align-items:center;text-align:center}.resource-logo-grid .lmo-editorial-link .resource-brand-symbol{width:26px;height:26px;flex:0 0 26px}.resource-logo-grid .lmo-editorial-link .resource-brand-name{font-size:12px;max-width:100%;overflow-wrap:anywhere}.resource-logo-grid .lmo-editorial-link .resource-brand-name small{font-size:9px;white-space:normal}}</style>
@@ -249,6 +249,7 @@
 <div class="lmo-tuner-scale"><div id="lmo-tuner-bands" class="lmo-tuner-bands" aria-hidden="true"></div><div class="lmo-radio-glass" aria-hidden="true"><div class="lmo-radio-band"><span class="lmo-radio-band-name">LW<small>kHz</small></span><div class="lmo-radio-band-face"><div class="lmo-radio-cities"><span>DROITWICH</span><span>LUXEMBOURG</span><span>PARIS</span><span>OSLO</span><span>WARSAW</span><span>HELSINKI</span></div><div class="lmo-radio-freq"><span>150</span><span>180</span><span>210</span><span>240</span><span>270</span><span>300</span></div></div></div><div class="lmo-radio-band"><span class="lmo-radio-band-name">MW<small>kHz</small></span><div class="lmo-radio-band-face"><div class="lmo-radio-cities"><span>LONDON</span><span>HILVERSUM</span><span>BRÜSSEL</span><span>BERLIN</span><span>WIEN</span><span>PRAG</span><span>ROM</span><span>STOCKHOLM</span><span>MADRID</span><span>MONTE CARLO</span></div><div class="lmo-radio-freq"><span>550</span><span>600</span><span>700</span><span>800</span><span>900</span><span>1000</span><span>1200</span><span>1400</span><span>1600</span></div></div></div><div class="lmo-radio-band"><span class="lmo-radio-band-name">SW<small>m</small></span><div class="lmo-radio-band-face"><div class="lmo-radio-cities"><span>NEW YORK</span><span>MONTRÉAL</span><span>BBC</span><span>LISBOA</span><span>ATHINAI</span><span>CAIRO</span><span>TOKYO</span><span>SYDNEY</span></div><div class="lmo-radio-freq"><span>49</span><span>41</span><span>31</span><span>25</span><span>19</span><span>16</span><span>13</span></div></div></div></div><div class="lmo-tuner-ticks" aria-hidden="true"></div><input type="range" id="lmo-tuner-range" min="0" max="29" step="1" value="0" aria-label="Tune to a website section (decorative radio scale, not radio reception)" aria-valuetext="Overview"></div>
 </div><div class="lmo-tuner-control"><div id="lmo-tuner-knob" class="lmo-tuner-knob" role="slider" tabindex="0" aria-label="Tuning knob, select website section" aria-valuemin="1" aria-valuemax="30" aria-valuenow="1" aria-valuetext="Overview"><span aria-hidden="true" class="lmo-tuner-rotor"><span></span></span></div><span>TUNING</span></div>
 </div>
+<div class="lmo-retro-aux">
 <div class="lmo-retro-eye" title="EM84-style indicator of reading progress"><svg viewBox="0 0 220 76" role="img" aria-label="Magic eye reading progress" aria-hidden="true">
 <defs>
 <linearGradient id="lmo-eye-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c6b9a1"/><stop offset=".18" stop-color="#41443e"/><stop offset=".5" stop-color="#151a18"/><stop offset=".84" stop-color="#3f4a40"/><stop offset="1" stop-color="#aeaa92"/></linearGradient>
@@ -274,6 +275,12 @@
 <path d="M19 36Q19 16 42 16H177Q200 16 200 35M24 53Q31 59 47 59H173Q190 59 197 52" fill="none" stroke="url(#lmo-eye-rim)" stroke-width="1.8" stroke-linecap="round"/>
 <path d="M36 18H78M82 18H94" stroke="#e2f4eb" stroke-opacity=".46" stroke-width="2.3" stroke-linecap="round"/>
 </svg><div class="lmo-retro-label">EM84 <span>READING PROGRESS</span><output id="lmo-eye-percent">0%</output></div></div>
+<div class="lmo-visit-counter" aria-label="Total time spent visiting the site">
+<canvas id="lmo-visit-canvas" aria-label="Mechanical visit time counter"></canvas>
+<button id="lmo-visit-reset" type="button" aria-label="Reset accumulated visit time"></button>
+<output id="lmo-visit-accessible" aria-live="off"></output>
+<span id="lmo-visit-notice" role="status"></span>
+</div></div>
 <div id="lmo-clock-compact-slot" hidden></div>
 </div>
 </div>
@@ -1621,6 +1628,7 @@
 }());
 </script>
 <script src="workspace.js?v=20261227clocklayout"></script>
+<script defer src="visit-time-counter.js?v=20261227v4"></script>
 <script>
 (function(){
   "use strict";
