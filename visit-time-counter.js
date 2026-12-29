@@ -1,4 +1,4 @@
-/* Local Music Organizer: original WebGL mechanical visit time counter, approved prototype v4. */
+/* Local Music Organizer: original WebGL mechanical visit time counter, approved prototype v4, outer housing trimmed to the printed border. */
 (()=>{
 'use strict';
 const canvas=document.getElementById('lmo-visit-canvas');if(!canvas)return;
@@ -104,17 +104,37 @@ for(const [word,x] of [['HOURS',745],['MINUTES',1182],['SECONDS',1620]]){
  for(const ch of letters){ctx.fillText(ch,at,920);at+=ctx.measureText(ch).width+spacing}
 }return texture(c)}
 function faceplate(){
- const outer=rr(9.75,4.2,.15,-.40),side=rr(9.75,4.2,.15,.13),front=rr(9.60,4.05,.09,.26);
+ // Follow the OUTER edge of the original printed white stroke (7 texture pixels).
+ // Convert original texture coordinates to world coordinates without moving any ink.
+ function contour(z){
+   const w=1895,h=905,r=71.5,cx=1024,cy=524,pts=[];
+   for(let j=0;j<4;j++){
+     const sx=[1,-1,-1,1][j],sy=[1,1,-1,-1][j];
+     for(let i=0;i<=8;i++){
+       const t=j*Math.PI/2+i*Math.PI/16;
+       const X=cx+sx*(w/2-r)+r*Math.cos(t);
+       const Y=cy-sy*(h/2-r)-r*Math.sin(t);
+       pts.push([(X/2048-.5)*9.60,(.5-Y/1024)*4.05,z]);
+     }
+   }
+   return pts;
+ }
+ const outer=contour(-.40),side=contour(.13),front=contour(.26);
  const lip=rr(8.06,1.96,.07,.26).map(p=>[p[0],p[1]-.30,p[2]]);
  const inside=rr(8.00,1.90,.055,-.40).map(p=>[p[0],p[1]-.30,p[2]]);
  const shell=[],printing=[];
  join(shell,outer,side);join(shell,side,front);join(shell,lip,inside);
  join(printing,front,lip);
  for(let i=0;i<printing.length;i+=8){printing[i+6]=(printing[i]+4.8)/9.60;printing[i+7]=(2.025-printing[i+1])/4.05}
- return {shell:mesh(shell),printing:mesh(printing)}
+ const backing=[],backFront=contour(-.40),backRear=contour(-.70);
+ join(backing,backRear,backFront);
+ for(let i=0;i<backFront.length;i++){
+   vertex(backing,[0,-.0474609375,-.40],[0,0,1]);vertex(backing,backFront[i],[0,0,1]);vertex(backing,backFront[(i+1)%backFront.length],[0,0,1]);
+ }
+ return {shell:mesh(shell),printing:mesh(printing),back:mesh(backing)}
 }
 const plate=faceplate();
-const panel=solid(9.75,4.2,.30,.15,.055),frame=ring(8.48,1.98,7.77,1.68,.09,.38,-.1,.07),windowFrame=ring(6.50,1.68,6.27,1.43,.075,.43,-.35,.055),well=solid(6.40,1.62,.12,.04,.025),slot=solid(1.48,1.68,.14,.075,.025),collar=ring(1.50,1.67,1.34,1.51,.075,.38,-.55,.026),plunger=solid(1.08,1.22,.72,.07,.045),key=moldedKey(1.30,1.47,1.02),cap=dome(.465,.335),wheel=barrel(.955,1.055),hub=cylinder(.037,1.021),glass=plane(6.09,1.23),glassEdge=lensBevel(6.27,1.43,6.09,1.23,.385,.30),pt=panelTexture();
+const frame=ring(8.48,1.98,7.77,1.68,.09,.38,-.1,.07),windowFrame=ring(6.50,1.68,6.27,1.43,.075,.43,-.35,.055),well=solid(6.40,1.62,.12,.04,.025),slot=solid(1.48,1.68,.14,.075,.025),collar=ring(1.50,1.67,1.34,1.51,.075,.38,-.55,.026),plunger=solid(1.08,1.22,.72,.07,.045),key=moldedKey(1.30,1.47,1.02),cap=dome(.465,.335),wheel=barrel(.955,1.055),hub=cylinder(.037,1.021),glass=plane(6.09,1.23),glassEdge=lensBevel(6.27,1.43,6.09,1.23,.385,.30),pt=panelTexture();
 const black=[.055,.058,.055],mid=[.145,.145,.145],light=[.43,.44,.42];
 function draw(o,m,color,opt={}){if(software){softDraw(o,m,color,opt);return}gl.bindBuffer(gl.ARRAY_BUFFER,o.b);for(let [name,size,offset] of [['p',3,0],['n',3,12],['uv',2,24]]){gl.enableVertexAttribArray(A[name]);gl.vertexAttribPointer(A[name],size,gl.FLOAT,false,32,offset)}gl.uniformMatrix4fv(U.m,false,m);gl.uniform3fv(U.color,color);for(const [k,val] of Object.entries({gloss:.22,metal:0,alpha:1,glass:0,texOn:opt.texture?1:0,unlit:0,matte:0,...opt})){if(k!=='texture'&&U[k]!=null)gl.uniform1f(U[k],val)}if(opt.texture){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,opt.texture);gl.uniform1i(U.tex,0)}gl.drawArrays(gl.TRIANGLES,0,o.count)}
 
@@ -185,7 +205,7 @@ if(document.hidden||!inView||canvas.clientWidth<2||canvas.clientHeight<2){reques
 const phase=total(now)%1000;const moving=keyState!=='idle'||now-resetStarted<REWIND_MS||phase>=735;const interval=software?(moving?82:230):(moving?18:120);
 if(now-lastFrame<interval){requestAnimationFrame(frameLoop);return;}lastFrame=now;const dpr=software?Math.min(1,850/canvas.clientWidth):Math.min(devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}if(gl){gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE)}else{ctx2.clearRect(0,0,w,h);triangles=[]}
 eye=[Math.sin(yaw)*15,Math.sin(pitch)*15,Math.cos(yaw)*Math.cos(pitch)*15];vp=mul(perspective(.320,w/h,.1,80),look(eye,[0,0,0]));if(gl){gl.uniformMatrix4fv(U.vp,false,vp);gl.uniform3fv(U.eye,eye)}
-draw(panel,model(0,0,-.55),[.22,.22,.22],{gloss:.18,layer:-3});draw(plate.shell,model(),[.22,.22,.22],{gloss:.25});draw(plate.printing,model(),[1,1,1],{texture:pt,unlit:1});
+draw(plate.back,model(),[.22,.22,.22],{gloss:.18,layer:-3});draw(plate.shell,model(),[.22,.22,.22],{gloss:.25});draw(plate.printing,model(),[1,1,1],{texture:pt,unlit:1});
 let cy=-.30;draw(well,model(.74,cy,-1.15),[.022,.025,.023],{gloss:.1,layer:-1});
 draw(slot,model(KEY_X,cy,-.65),[.025,.025,.025],{gloss:.16});draw(frame,model(0,cy,0),[.105,.105,.105],{gloss:.52});draw(collar,model(KEY_X,cy,0),[.075,.075,.075],{gloss:.29});
 let t=total(now)/1000;for(let i=0;i<6;i++){let q=t/div[i],n=Math.floor(q),f=Math.max(0,Math.min(1,((q-n)*div[i]-(div[i]-.24))/.24));let a=(n+f*f*(3-2*f))*TAU/bases[i];if(now-resetStarted<REWIND_MS){let p=clamp01((now-resetStarted-i*19)/(REWIND_MS-i*19));let from=((resetAngles[i]||0)%TAU+TAU)%TAU;a=from*(1-ease(p))}currentAngles[i]=a%TAU;let x=-1.82+i*1.025;draw(wheel,model(x,cy,-.86,a),[1,1,1],{texture:bases[i]===12?t6:t10,gloss:.29});for(let side of [-1,1])draw(hub,model(x+side*.48,cy,-.86,a),[.18,.19,.175],{gloss:.45})}
