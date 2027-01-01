@@ -201,8 +201,8 @@ txt('ONLINE',0,.415,.032,0,true);txt('RESPONSE · ms',0,.195,.031,0,true);
 arc(.617,-44,44,.010);
 for(const [a,v] of visits){line(pt(.617,a),pt(.588,a),.007);label(String(v),.554,a,.033)}
 txt('VISITS / 24H',0,-.10,.030,0,true);
-txt('LMO',-.59,-.445,.029,0,true,.0014);txt('SITE METER',-.59,-.487,.024,0,true);
-txt('VINTAGE',.59,-.445,.034,0,true,.002);txt('WEB MONITOR',.59,-.487,.024,0,true);
+txt('LMO',-.59,-.460,.029,0,true,.0014);txt('SITE METER',-.59,-.502,.024,0,true);
+txt('VINTAGE',.59,-.460,.029,0,true,.0014);txt('WEB MONITOR',.59,-.502,.024,0,true);
 const dialTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,dialTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,dialCanvas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
 // Strip mesh: from bottom cutline to circular upper boundary; arch opens onto movement.
 let face=[];const R=.885,zz=.053;

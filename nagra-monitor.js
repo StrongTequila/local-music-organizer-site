@@ -10,7 +10,7 @@
   let previousOverflow = '';
   function sourceURL() {
     const url = new URL('nagra-monitor.html', document.baseURI);
-    url.searchParams.set('v','20270101n');
+    url.searchParams.set('v','20270101o');
     // The parent navigation is the real measurement, not the iframe download.
     const navigation = performance.getEntriesByType('navigation')[0];
     if (/^https?:$/.test(location.protocol) && navigation &&
