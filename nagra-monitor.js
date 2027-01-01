@@ -10,7 +10,7 @@
   let previousOverflow = '';
   function sourceURL() {
     const url = new URL('nagra-monitor.html', document.baseURI);
-    url.searchParams.set('v','20270101l');
+    url.searchParams.set('v','20270101m');
     // The parent navigation is the real measurement, not the iframe download.
     const navigation = performance.getEntriesByType('navigation')[0];
     if (/^https?:$/.test(location.protocol) && navigation &&
@@ -27,7 +27,7 @@
     document.documentElement.style.overflow = 'hidden';
     launch.setAttribute('aria-expanded', 'true');
     frame = document.createElement('iframe');
-    frame.title = 'Nagra site monitor';
+    frame.title = 'Vintage site monitor';
     frame.referrerPolicy = 'no-referrer';
     frame.src = sourceURL();
     host.replaceChildren(frame);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Nagra — Site Monitor</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Vintage — Site Monitor</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;color:#242b2b;background:url("nagra-metal-grain.png?v=20270101d") repeat,radial-gradient(ellipse at 24% 14%,#f6f3e64a 0%,transparent 65%),linear-gradient(130deg,#b5b9b6 0%,#a4aaa8 43%,#8d9594 100%);min-height:100dvh;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}main{max-width:820px;margin:auto;padding:12px 16px 16px;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:12px}
 section{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center;min-width:0}
@@ -24,7 +24,7 @@ output{color:#212827;font-variant-numeric:tabular-nums;font-size:27px;font-weigh
 <fieldset><legend id="valueLabel">Response time</legend><output id="reading" aria-live="polite">—</output><p id="dataStatus" role="status">Waiting for data</p></fieldset>
 <fieldset><legend>View</legend><div class="row"><button id="front" type="button">Front</button><button id="mechanism" type="button">Mechanism</button><button id="photoAngle" type="button">Angled</button><button id="glass" type="button" aria-pressed="true">Glass: on</button></div></fieldset>
 <p id="mode-note">Response is measured for this page, not the meter. Visitor statistics are not connected yet.</p>
-</aside></section></main>
+</aside></section><p style="text-align:center;font-size:10px;line-height:1.4">An independently created 3D tribute to the classic Nagra modulometer. Not affiliated with or endorsed by Nagra or Kudelski.</p></main>
 <script>
 "use strict";
 (()=>{
@@ -201,8 +201,8 @@ txt('ONLINE',0,.415,.032,0,true);txt('RESPONSE · ms',0,.195,.031,0,true);
 arc(.617,-44,44,.010);
 for(const [a,v] of visits){line(pt(.617,a),pt(.588,a),.007);label(String(v),.554,a,.033)}
 txt('VISITS / 24H',0,-.10,.030,0,true);
-txt('KUDELSKI SA',-.59,-.445,.029,0,true,.0014);txt('METER',-.63,-.487,.024,0,true,.0007);txt('MW',-.543,-.487,.026,0,true);c.strokeStyle=ink;c.lineWidth=.0019*S;let mw=xy(-.543,-.487);c.strokeRect(mw[0]-.021*S,mw[1]-.015*S,.042*S,.030*S);
-txt('NAGRA',.59,-.445,.034,0,true,.002);txt('01.04.563.0.02',.59,-.487,.024,0,true);
+txt('LMO',-.59,-.445,.029,0,true,.0014);txt('SITE METER',-.59,-.487,.024,0,true);
+txt('VINTAGE',.59,-.445,.034,0,true,.002);txt('WEB MONITOR',.59,-.487,.024,0,true);
 const dialTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,dialTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,dialCanvas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
 // Strip mesh: from bottom cutline to circular upper boundary; arch opens onto movement.
 let face=[];const R=.885,zz=.053;
