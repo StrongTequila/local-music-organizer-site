@@ -108,6 +108,7 @@
 <meta name="directree-verify" content="directree-verify=cbdfe0645703f324fa203ac0c4b467f7">
 <style id="lmo-editorial-compact">@media(max-width:370px){.resource-logo-grid .lmo-editorial-link .resource-brand-lockup{gap:4px;min-width:0;max-width:100%;flex-direction:column;align-items:center;text-align:center}.resource-logo-grid .lmo-editorial-link .resource-brand-symbol{width:26px;height:26px;flex:0 0 26px}.resource-logo-grid .lmo-editorial-link .resource-brand-name{font-size:12px;max-width:100%;overflow-wrap:anywhere}.resource-logo-grid .lmo-editorial-link .resource-brand-name small{font-size:9px;white-space:normal}}</style>
 <style id="lmo-sidebar-icon-note-style">.lmo-sidebar-icon-note{display:block;box-sizing:border-box;max-width:100%;min-width:0;margin:8px 0 0;padding:0;color:#c9b17e;font-size:12px;font-weight:400;font-style:italic;line-height:1.4;letter-spacing:normal;text-transform:none;white-space:normal;overflow-wrap:break-word}</style>
+<link rel="stylesheet" href="nagra-monitor.css?v=20270101k">
 </head>
 <body class="lmo-workspace">
 <div class="lmo-workspace-shell"><aside class="lmo-workspace-sidebar" id="workspace-sidebar"><div class="lmo-sidebar-brand"><a class="brand" href="/">
@@ -240,6 +241,7 @@
 <div id="lmo-circuit-count" aria-live="polite"></div>
 <div id="lmo-circuit-results" aria-label="Search results" hidden></div>
 </div>
+<button id="lmo-monitor-launch" type="button" aria-label="Open site monitor" aria-haspopup="dialog" aria-controls="lmo-monitor-dialog" aria-expanded="false" title="Site monitor"><span class="lmo-monitor-mini" aria-hidden="true"></span><span>Site monitor</span></button>
 <button id="lmo-radio-operation" class="lmo-radio-operation" type="button" aria-label="Radio navigation" aria-controls="lmo-retro-panel" aria-pressed="true" title="Switch radio navigation off" hidden><span class="lmo-operation-face"><span class="lmo-operation-lamp" aria-hidden="true"></span><span>OPERATION</span></span></button>
 </header>
 <div id="lmo-retro-panel" class="lmo-retro-panel" hidden aria-label="Vintage navigation controls">
@@ -1654,5 +1656,8 @@
 </script>
 <script src="circuit-search.js?v=20261218manualopen" onerror="window.lmoRetryCircuitSearch()"></script>
 
+
+<dialog id="lmo-monitor-dialog" aria-labelledby="lmo-monitor-title"><div id="lmo-monitor-toolbar"><span id="lmo-monitor-title">NAGRA · SITE MONITOR</span><button type="button" id="lmo-monitor-close" aria-label="Close site monitor">×</button></div><div id="lmo-monitor-frame-host"></div></dialog>
+<script defer src="nagra-monitor.js?v=20270101j"></script>
 </body>
 </html>

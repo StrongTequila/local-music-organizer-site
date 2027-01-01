@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Nagra — Site Monitor</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;color:#242b2b;background:url("nagra-metal-grain.png?v=20270101d") repeat,radial-gradient(ellipse at 24% 14%,#f6f3e64a 0%,transparent 65%),linear-gradient(130deg,#b5b9b6 0%,#a4aaa8 43%,#8d9594 100%);min-height:100dvh;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}main{max-width:820px;margin:auto;padding:12px 16px 16px;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:12px}
+section{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center;min-width:0}
+#stage{position:relative;min-width:0;width:100%;aspect-ratio:1.04;background:transparent;overflow:hidden;isolation:isolate}#meter{display:block;width:100%;height:100%;touch-action:none;cursor:grab;filter:drop-shadow(3px 6px 5px #0005)}#meter:active{cursor:grabbing}#status{text-align:center;color:#313a39;font-size:11px;pointer-events:none}
+aside{min-width:0;display:grid;gap:15px;align-content:center}label,legend{display:block;color:#313a39;font-size:11px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}fieldset{border:0;padding:0;margin:0;min-width:0}
+button{font:inherit;border:1px solid #666a68;color:#e5e5dd;background:linear-gradient(#3a3d3e,#25282a);border-radius:4px;padding:8px 10px;cursor:pointer}button:hover{background:#39403d}button:focus-visible{outline:2px solid #e2c689;outline-offset:2px}button[aria-pressed=true]{border-color:#b9a98b;color:#f4e5c7;background:#474032}
+.row{display:flex;gap:5px;flex-wrap:wrap}.row button{flex:1;font-size:12px}
+output{color:#212827;font-variant-numeric:tabular-nums;font-size:27px;font-weight:600;display:block;line-height:1.2;margin-bottom:4px}p{color:#303837;font-size:11px;margin:0}
+#selector{display:grid;gap:6px}.mode-switch{display:grid;gap:5px}.mode-switch button{font-size:12px;text-align:left;width:100%}.mode-switch button[aria-pressed=true]::before{content:"●";color:#e5c992;margin-right:6px}.mode-switch button[aria-pressed=false]::before{content:"○";color:#8f9189;margin-right:6px}
+.rotary{position:relative;width:52px;height:52px;border-radius:50%;margin:2px auto 5px;border:3px solid #96978e;box-shadow:0 3px 8px #0008,inset 0 0 0 1px #252729;background:repeating-conic-gradient(#4e514d 0 3deg,#646661 3deg 6deg);display:grid;place-items:center}
+.rotary::before{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#72736d,#464845 68%,#252724);box-shadow:inset 0 0 2px #000}
+.rotary::after{content:"";position:absolute;left:calc(50% - 1.5px);top:6px;width:3px;height:16px;background:#eee3c5;box-shadow:0 0 1px #000;transform-origin:50% 17px;transform:rotate(var(--selector-angle,0deg));border-radius:1px;transition:transform .15s ease-out}
+#dataStatus{min-height:2em}#error{position:absolute;inset:15%;display:grid;place-items:center;text-align:center;background:#242725;color:#efeee8;padding:16px;border:1px solid #666;z-index:2}#error[hidden]{display:none}
+@media(max-width:610px){main{padding:9px 12px 14px;min-height:0;gap:8px;justify-content:flex-start}section{grid-template-columns:1fr;gap:9px}#stage{max-width:440px;margin:auto}aside{grid-template-columns:1fr 1fr;gap:10px;align-items:start}#selector{grid-column:1/-1;grid-template-columns:55px minmax(0,1fr);align-items:center}#selector legend{grid-column:1/-1}.mode-switch{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.mode-switch button{text-align:center;padding:8px 3px;font-size:11px}.mode-switch button::before{display:none}.rotary{margin:0 auto}#mode-note{grid-column:1/-1}output{font-size:23px}}
+@media(max-width:360px){aside{grid-template-columns:1fr}.mode-switch button{font-size:10px}}
+@media(min-width:611px) and (max-height:530px){main{padding:6px 12px;min-height:0}#stage{max-width:calc((100dvh - 40px)*1.04);margin:auto}aside{gap:7px}.rotary{width:42px;height:42px}.rotary::after{top:3px;transform-origin:50% 15px}.mode-switch button{padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){.rotary::after{transition:none}}
+</style></head>
+<body><main><section><div><div id="stage"><canvas id="meter" aria-label="Interactive three-dimensional modulometer"></canvas><div id="error" hidden></div></div><div id="status">Drag to rotate · scroll or pinch to zoom</div></div>
+<aside>
+<fieldset id="selector"><legend>Measurement</legend><div class="rotary" aria-hidden="true"></div><div class="mode-switch"><button type="button" data-meter-mode="db" aria-pressed="false">Online</button><button type="button" data-meter-mode="pilot" aria-pressed="true">Response</button><button type="button" data-meter-mode="alc" aria-pressed="false">Visits / 24h</button></div></fieldset>
+<fieldset><legend id="valueLabel">Response time</legend><output id="reading" aria-live="polite">—</output><p id="dataStatus" role="status">Waiting for data</p></fieldset>
+<fieldset><legend>View</legend><div class="row"><button id="front" type="button">Front</button><button id="mechanism" type="button">Mechanism</button><button id="photoAngle" type="button">Angled</button><button id="glass" type="button" aria-pressed="true">Glass: on</button></div></fieldset>
+<p id="mode-note">Response is measured for this page, not the meter. Visitor statistics are not connected yet.</p>
+</aside></section></main>
+<script>
+"use strict";
+(()=>{
+const canvas=document.getElementById('meter'),gl=canvas.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
+const error=document.getElementById('error'); if(!gl){error.hidden=false;error.textContent='WebGL is unavailable. Try a browser with hardware acceleration enabled.';return;}
+const PI=Math.PI,TAU=PI*2,rad=d=>d*PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(Math.hypot(...a)||1));
+const ident=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+function mm(a,b){let r=new Array(16).fill(0);for(let c=0;c<4;c++)for(let row=0;row<4;row++)for(let k=0;k<4;k++)r[c*4+row]+=a[k*4+row]*b[c*4+k];return r}
+function tr(x,y,z){let a=ident();a[12]=x;a[13]=y;a[14]=z;return a}
+function rz(a){let c=Math.cos(a),s=Math.sin(a);return [c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1]}
+function persp(f,aspect,n,far){let t=1/Math.tan(f/2);return [t/aspect,0,0,0,0,t,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
+function look(eye,target){let z=unit(sub(eye,target)),x=unit(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}
+function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const vs=`attribute vec3 aPos,aNorm;attribute vec2 aUV;uniform mat4 uModel,uVP,uLightVP;varying vec3 P,N,L;varying vec2 UV;varying vec4 lightPos;void main(){vec4 p=uModel*vec4(aPos,1.);P=p.xyz;N=mat3(uModel)*aNorm;L=aPos;UV=aUV;lightPos=uLightVP*p;gl_Position=uVP*p;}`;
+const deriv=gl.getExtension("OES_standard_derivatives");
+const fs=`${deriv?'#extension GL_OES_standard_derivatives : enable\n':''}precision highp float;varying vec3 P,N,L;varying vec2 UV;uniform vec3 uEye,uColor;uniform float uMetal,uRough,uBrush,uGlass,uTex,uAlpha,uNeedleAngle;uniform sampler2D uMap,uShadow;uniform float uShadowOn,uShadowSize,uFinish,uBezel;uniform vec2 uBrushCenter;varying vec4 lightPos;
+float shadowFactor(vec3 n){if(uShadowOn<.5)return 1.;vec3 p=lightPos.xyz/lightPos.w*.5+.5;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z<0.||p.z>1.)return 1.;float bias=.00025+.00045*(1.-max(0.,dot(n,normalize(vec3(-.6,.8,2.4)))));float z=p.z-bias;float a=0.;for(int i=-1;i<=1;i++){for(int j=-1;j<=1;j++){vec4 q=texture2D(uShadow,p.xy+vec2(float(i),float(j))*1.65/uShadowSize);float d=dot(q,vec4(1./16777216.,1./65536.,1./256.,1.));a+=step(z,d);}}return a/9.;}
+// Analytic HDR studio cards with roughness-convolved edge profiles. Values are linear radiance.
+float card(vec3 r,vec3 aim,vec2 size,float rough){
+ vec3 d=normalize(aim),u=normalize(cross(vec3(0.,1.,0.),d)),w=cross(d,u);float z=dot(r,d);vec2 p=abs(vec2(dot(r,u),dot(r,w))/max(.04,z));float edge=.045+.67*rough*rough;vec2 e=size+vec2(.12*rough);
+ return (1.-smoothstep(e.x-edge,e.x+edge,p.x))*(1.-smoothstep(e.y-edge,e.y+edge,p.y))*smoothstep(.0,.13,z);
+}
+vec3 reflectStudio(vec3 r,float rough){
+ float key=card(r,vec3(-.57,.46,1.),vec2(.62,.42),rough);
+ float fill=card(r,vec3(.64,.12,1.),vec2(.35,.68),rough);
+ float below=card(r,vec3(.03,-.57,1.),vec2(.69,.33),rough);
+ float upper=card(r,vec3(.15,.83,1.),vec2(.70,.17),rough);
+ float white=card(r,vec3(-.06,.02,1.),vec2(.31,.43),rough);
+ float strip=card(r,vec3(-1.,-.12,.6),vec2(.14,.66),rough);
+ float bounce=.16+.32*max(0.,r.z)+.18*max(0.,r.y);
+ return vec3(bounce*.98,bounce,bounce*1.04)+key*vec3(1.08,1.04,.98)+fill*vec3(.53,.57,.60)+below*vec3(.43,.42,.38)+upper*vec3(.31,.33,.36)+white*vec3(.15,.15,.14)+strip*vec3(.23,.25,.27);
+}
+// Softbox reflections are evaluated against the curved glass normal, not painted on the dial.
+float glassCard(vec3 r,vec3 aim,vec2 size,float tilt,float feather){
+ vec3 d=normalize(aim),u=normalize(cross(vec3(0.,1.,0.),d)),w=cross(d,u);
+ float z=dot(r,d);vec2 p=vec2(dot(r,u),dot(r,w))/max(.05,z);
+ float c=cos(tilt),s=sin(tilt);p=abs(mat2(c,-s,s,c)*p);
+ return (1.-smoothstep(size.x-feather,size.x+feather,p.x))*(1.-smoothstep(size.y-feather,size.y+feather,p.y))*smoothstep(.0,.2,z);
+}
+vec3 outputLight(vec3 x){return pow(clamp(x/(1.+.21*x),0.,1.),vec3(1./2.2));}
+
+void main(){vec3 n=normalize(N),v=normalize(uEye-P),r=reflect(-v,n);
+ float facing=clamp(dot(n,v),0.,1.);float fres=pow(1.-facing,4.);
+ if(uGlass>.5){
+   // Two reflected studio lights, directional Fresnel edge and very light transmission tint.
+   // The highlights travel over the glass as the instrument is turned.
+   if(dot(n,v)<=0.)discard;
+   float schlick=.04+.96*pow(1.-facing,5.);
+   float key=glassCard(r,vec3(-.25,.17,1.),vec2(.090,.43),-.27,.032);
+   float keyHalo=glassCard(r,vec3(-.25,.17,1.),vec2(.15,.48),-.27,.10);
+   float upper=glassCard(r,vec3(.17,.37,1.),vec2(.28,.047),.16,.025);
+   float edgeLight=glassCard(r,vec3(.46,-.08,1.),vec2(.048,.36),.24,.035);
+   float rim=smoothstep(.845,.894,length(P.xy));
+   float transmission=.024+.024*(1.-facing);
+   float reflection=.023+.43*schlick+.24*key+.075*keyHalo+.15*upper+.095*edgeLight+rim*(.06+.10*(1.-facing));
+   float a=clamp(transmission+reflection,.035,.68);
+   vec3 tint=vec3(.38,.47,.49);
+   vec3 studio=reflectStudio(r,.045);
+   vec3 lightColor=mix(outputLight(studio*.68+vec3(.12,.15,.17)),vec3(.99,.985,.955),clamp(key+upper+edgeLight,0.,1.));
+   vec3 color=mix(tint,lightColor,reflection/max(.001,transmission+reflection));
+   gl_FragColor=vec4(color,a*uAlpha);return;
+ }
+ vec4 tx=texture2D(uMap,UV);vec3 c=mix(uColor,tx.rgb,uTex);if(uTex>.5&&tx.a<.5)discard;
+ if(uTex>.5){vec2 q=P.xy-vec2(.014,-.530);vec2 axis=vec2(-sin(uNeedleAngle),cos(uNeedleAngle));float along=dot(q,axis);float side=abs(q.x*axis.y-q.y*axis.x);float sh=exp(-pow(side/.009,2.))*smoothstep(.10,.18,along)*(1.-smoothstep(.99,1.08,along));c*=1.-.07*sh;float rim=smoothstep(.79,.895,length(P.xy));c*=1.-.12*rim;float sc=exp(-pow(length(P.xy-vec2(-.49,-.375))/.061,3.))+exp(-pow(length(P.xy-vec2(.49,-.375))/.061,3.));c*=1.-.22*sc;}
+ float d1=max(0.,dot(n,normalize(vec3(-.5,.75,1.))));float d2=max(0.,dot(n,normalize(vec3(.8,.1,.7))));float d3=max(0.,dot(n,normalize(vec3(-.2,-.8,.4))));
+ float vis=mix(shadowFactor(n),1.,smoothstep(.88,.96,length(P.xy)));
+ // Slightly anisotropic reflection of turned surfaces; subpixel grooves filtered out.
+ float sideWall=smoothstep(.55,.88,length(n.xy));float phase=mix(length(L.xy-uBrushCenter)*2650.,L.z*2150.,sideWall);float grooves=sin(phase);float filtered=${deriv?'(1.-smoothstep(.2,2.8,fwidth(phase)))':'0.'};
+ vec2 tangent=L.xy-uBrushCenter;vec3 radial=vec3(tangent/max(length(tangent),.0001),0.);
+ vec3 nr=normalize(n+radial*(uBrush*.0045*grooves*filtered));vec3 refl=reflect(-v,nr);
+ float rough=clamp(uRough,.075,.95);
+ // A continuous satin-to-polished finish, never a second coplanar ring.
+ rough=mix(rough,.32,uBezel*(1.-smoothstep(.955,.995,length(L.xy))));
+ vec3 env=reflectStudio(refl,rough);
+ vec3 lin=pow(max(c,vec3(.001)),vec3(2.2));
+ float film=sin(L.x*24.+L.y*19.+.8*sin(L.y*49.))+sin(L.y*36.-L.x*13.);
+ vec3 tint=vec3(1.)+min(uFinish,1.)*.095*vec3(sin(r.x*5.+r.y*2.),sin(r.x*5.+r.y*2.+2.1),sin(r.x*5.+r.y*2.+4.2));
+ tint+=max(0.,uFinish-1.)*.10*vec3(sin(film+1.1),sin(film+3.1),sin(film+5.1));
+ vec3 F0=mix(vec3(.035),lin,uMetal);vec3 F=F0+(1.-F0)*pow(1.-facing,5.);
+ float irr=.60+.46*d1*(.30+.70*vis)+.25*d2+.16*d3;
+ vec3 diffuse=lin*irr*(1.-uMetal*.89);
+ vec3 spec=env*F*tint*(.70+.30*vis)*(1.+uBrush*grooves*.012*filtered);
+ vec3 col=outputLight(diffuse+spec);
+
+ gl_FragColor=vec4(clamp(col,0.,1.),uAlpha);
+}`;
+let prog;try{prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));}catch(e){error.hidden=false;error.textContent=e.message;return}
+gl.useProgram(prog);const loc={};for(const n of ['aPos','aNorm','aUV'])loc[n]=gl.getAttribLocation(prog,n);for(const n of ['uModel','uVP','uEye','uColor','uMetal','uRough','uBrush','uGlass','uTex','uAlpha','uMap','uNeedleAngle','uShadow','uShadowOn','uShadowSize','uLightVP','uFinish','uBezel','uBrushCenter'])loc[n]=gl.getUniformLocation(prog,n);
+gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);gl.uniform1i(loc.uMap,0);gl.uniform1i(loc.uShadow,1);
+// Real light-space shadow map, including the moving rotor. RGBA packed depth is WebGL1 compatible.
+const shadowN=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE));
+const shadowTex=gl.createTexture(),shadowFBO=gl.createFramebuffer(),depthRB=gl.createRenderbuffer();
+let shadowOK=false,shadowProg=null,sa=-1,sm=null,sv=null;
+try{
+ gl.bindTexture(gl.TEXTURE_2D,shadowTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,shadowN,shadowN,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFBO);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,shadowTex,0);gl.bindRenderbuffer(gl.RENDERBUFFER,depthRB);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,shadowN,shadowN);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depthRB);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE){shadowProg=gl.createProgram();gl.attachShader(shadowProg,shader(gl.VERTEX_SHADER,'attribute vec3 aPos;uniform mat4 uM,uV;void main(){gl_Position=uV*uM*vec4(aPos,1.);}'));gl.attachShader(shadowProg,shader(gl.FRAGMENT_SHADER,'precision highp float;void main(){vec4 p=fract(gl_FragCoord.z*vec4(16777216.,65536.,256.,1.));p-=p.xxyz*vec4(0.,1./256.,1./256.,1./256.);gl_FragColor=p;}'));gl.linkProgram(shadowProg);shadowOK=gl.getProgramParameter(shadowProg,gl.LINK_STATUS);if(shadowOK){sa=gl.getAttribLocation(shadowProg,'aPos');sm=gl.getUniformLocation(shadowProg,'uM');sv=gl.getUniformLocation(shadowProg,'uV');}}
+}catch(e){console.warn('Shadow map unavailable',e)}
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);gl.useProgram(prog);
+function ortho(l,r,b,t,n,f){return [2/(r-l),0,0,0,0,2/(t-b),0,0,0,0,-2/(f-n),0,-(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1]}
+const lightVP=mm(ortho(-1.35,1.35,-1.35,1.35,.2,9),look([-1.5,2,6],[0,0,0]));
+gl.uniformMatrix4fv(loc.uLightVP,false,lightVP);gl.uniform1f(loc.uShadowOn,shadowOK?1:0);gl.uniform1f(loc.uShadowSize,shadowN);
+const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
+const mats={al:{c:[.85,.86,.85],m:.83,r:.51,b:1},edge:{c:[.84,.85,.83],m:.89,r:.49,b:.65},case:{c:[.45,.47,.47],m:.8,r:.48,b:.3},black:{c:[.055,.058,.052],m:.08,r:.72},dial:{c:[.82,.81,.76],m:.02,r:.8},bottom:{c:[.86,.85,.79],m:.12,r:.65},steel:{c:[.73,.75,.73],m:.78,r:.28},darksteel:{c:[.27,.28,.26],m:.76,r:.36},brass:{c:[.69,.55,.31],m:.86,r:.35},copper:{c:[.75,.34,.19],m:.88,r:.27},copper2:{c:[.46,.19,.095],m:.82,r:.34},coilcore:{c:[.13,.09,.075],m:.20,r:.58},needle:{c:[.17,.18,.17],m:.55,r:.35},ivory:{c:[.82,.82,.74],m:.10,r:.5},glass:{c:[1,1,1],m:0,r:.06,g:1,a:1},shadow:{c:[.05,.05,.04],m:0,r:.8,a:.14}};
+const meshes=[];let totalTriangles=0,assemblyDepth=0;
+function mesh(name,verts,mat,group='static',tex=null){if(assemblyDepth)for(let i=2;i<verts.length;i+=8)verts[i]+=assemblyDepth;let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);let obj={name,buf,count:verts.length/8,mat,group,tex};meshes.push(obj);totalTriangles+=obj.count/3;return obj}
+function vtx(a,p,n,uv=[0,0]){a.push(...p,...n,...uv)}
+function tri(a,p,q,r,n=null){n=n||unit(cross(sub(q,p),sub(r,p)));for(const v of [p,q,r])vtx(a,v,n,[(v[0]+1)/2,(v[1]+1)/2])}
+function quad(a,p,q,r,s,n=null){tri(a,p,q,r,n);tri(a,p,r,s,n)}
+// Turned annular profiles are real lathe meshes with distinct machined faces and bevels.
+function lathe(name,profile,mat,center=[0,0,0],steps=384,group='static',smooth=true){
+ let a=[],seg=[];for(let j=0;j<profile.length-1;j++){let [r,z]=profile[j],[r1,z1]=profile[j+1];let d=Math.hypot(z1-z,r-r1)||1;seg.push([(z1-z)/d,(r-r1)/d])}
+ const avg=(a,b)=>{if(!a)return b;if(!b)return a;let d=Math.hypot(a[0]+b[0],a[1]+b[1])||1;return [(a[0]+b[0])/d,(a[1]+b[1])/d]};
+ for(let j=0;j<seg.length;j++){let [r0,z0]=profile[j],[r1,z1]=profile[j+1],n=seg[j];let n0=smooth&&j&&dot(seg[j-1],n)>.72?avg(seg[j-1],n):n;let n1=smooth&&j+1<seg.length&&dot(seg[j+1],n)>.72?avg(n,seg[j+1]):n;
+ for(let i=0;i<steps;i++){let p=TAU*i/steps,q=TAU*(i+1)/steps;let raw=(r,z,t)=>add(center,[r*Math.cos(t),r*Math.sin(t),z]);let norm=(t,n)=>[n[0]*Math.cos(t),n[0]*Math.sin(t),n[1]];let p0=raw(r0,z0,p),p1=raw(r0,z0,q),p2=raw(r1,z1,q),p3=raw(r1,z1,p);
+ for(let [pos,no] of [[p0,norm(p,n0)],[p1,norm(q,n0)],[p2,norm(q,n1)],[p0,norm(p,n0)],[p2,norm(q,n1)],[p3,norm(p,n1)]])vtx(a,pos,no,[(pos[0]+1)/2,(pos[1]+1)/2]);}}
+ let obj=mesh(name,a,mat,group);obj.brushCenter=center.slice(0,2);return obj}
+function disk(name,x,y,z,r,thick,mat,group='static',steps=128){let b=Math.min(.012,thick*.35,r*.23);return lathe(name,[[0,z-thick],[r-b,z-thick],[r,z-thick+b],[r,z-b],[r-b,z],[0,z]],mat,[x,y,0],steps,group,true)}
+function tube(name,points,r,mat,group='static',sides=8){let a=[];const frames=points.map((p,i)=>{let t=unit(sub(points[Math.min(i+1,points.length-1)],points[Math.max(0,i-1)]));let n=unit(cross(t,Math.abs(t[2])>.94?[0,1,0]:[0,0,1]));return [n,cross(t,n)]});
+ for(let i=0;i<points.length-1;i++)for(let j=0;j<sides;j++){let t=TAU*j/sides,s=TAU*(j+1)/sides;let f=(k,angle)=>{let [n,b]=frames[k],d=add(mul(n,Math.cos(angle)),mul(b,Math.sin(angle)));return [add(points[k],mul(d,r)),d]};let p=f(i,t),q=f(i,s),r1=f(i+1,s),s1=f(i+1,t);for(let [pos,no] of [p,q,r1,p,r1,s1])vtx(a,pos,no)}return mesh(name,a,mat,group)}
+function arcPath(cx,cy,rx,ry,z,a,b,n=64){return Array.from({length:n+1},(_,i)=>{let t=a+(b-a)*i/n;return [cx+rx*Math.cos(t),cy+ry*Math.sin(t),z]})}
+function extrude(name,pts,z0,z1,mat,group='static'){let a=[];let center=pts.reduce((s,p)=>[s[0]+p[0]/pts.length,s[1]+p[1]/pts.length],[0,0]);for(let i=0;i<pts.length;i++){let p=pts[i],q=pts[(i+1)%pts.length];tri(a,[...center,z1],[...p,z1],[...q,z1],[0,0,1]);quad(a,[...p,z0],[...q,z0],[...q,z1],[...p,z1]);}return mesh(name,a,mat,group)}
+// Solid slotted head; a real open groove with recessed bottom and two separated banks.
+function screw(name,x,y,z,r,mat=mats.steel,rotation=.4,group='static'){
+ const a=[],w=r*.105,dep=r*.27,rr=r*.97,bevel=r*.046,co=Math.cos(rotation),si=Math.sin(rotation);
+ const P=(u,v,h)=>[x+co*u-si*v,y+si*u+co*v,h];
+ function H(u,v){let t=Math.hypot(u,v)/r;return z-r*(.155*t*t+.050*Math.pow(t,12));}
+ function N(u,v){let t=Math.hypot(u,v)/r,d=.31+.60*Math.pow(t,10);return unit([d*(co*u-si*v)/r,d*(si*u+co*v)/r,1]);}
+ const face=(u,v)=>[P(u,v,H(u,v)),N(u,v)];
+ disk(name+' steel under head',x,y,z-dep,r,.009,mat,group);
+ let groove=[],end0=Math.sqrt(rr*rr-w*w);for(let i=0;i<96;i++){let u=-end0+2*end0*i/96,U=-end0+2*end0*(i+1)/96;quad(groove,P(u,-w,z-dep+.0006),P(U,-w,z-dep+.0006),P(U,w,z-dep+.0006),P(u,w,z-dep+.0006),[0,0,1])}
+ mesh(name+' recessed machined slot floor',groove,{c:[.32,.31,.28],m:.72,r:.53},group);
+ for(let sign of [-1,1]){let end=Math.sqrt(rr*rr-(w+bevel)*(w+bevel));for(let i=0;i<128;i++){let u=-end+2*end*i/128,U=-end+2*end*(i+1)/128;let vv=(q)=>sign*Math.sqrt(Math.max((w+bevel)**2,rr*rr-q*q)),v=vv(u),V=vv(U),base=sign*(w+bevel);
+ for(let j=0;j<16;j++){let f=j/16,g=(j+1)/16,v0=base+(v-base)*f,v1=base+(v-base)*g,V0=base+(V-base)*f,V1=base+(V-base)*g;let p=face(u,v0),q=face(U,V0),t=face(U,V1),ss=face(u,v1);for(let [pos,no] of [p,q,t,p,t,ss])vtx(a,pos,no)}
+ let p=P(u,base,H(u,base)),q=P(U,base,H(U,base));let ip=P(u,sign*w,H(u,base)-bevel*.72),iq=P(U,sign*w,H(U,base)-bevel*.72);quad(a,p,q,iq,ip,unit([sign*si*.7,-sign*co*.7,1]));
+ quad(a,P(u,sign*w,z-dep),P(U,sign*w,z-dep),iq,ip,[sign*si,-sign*co,0]);
+ let n=unit([co*(u+U)/2-si*(v+V)/2,si*(u+U)/2+co*(v+V)/2,.18*r]);quad(a,P(u,v,H(u,v)),P(U,V,H(U,V)),P(U,V,z-dep),P(u,v,z-dep),n);
+ }}
+ let obj=mesh(name+' domed head with beveled slot',a,mat,group);obj.brushCenter=[x,y]
+}
+
+// Turned aluminium, fine radiused transitions and separate dark glass retaining ring.
+lathe('rear housing',[[0,-.400],[.935,-.400],[.952,-.399],[.969,-.395],[.982,-.387],[.991,-.376],[.998,-.361],[1.002,-.345],[1.002,.073],[1.004,.088],[1.010,.100],[1.016,.113],[1.018,.126],[1.018,.16],[.955,.18],[.945,.08],[.945,-.35],[0,-.35]],mats.case,[0,0,0],768);
+// A single contiguous, radiused profile eliminates the overlapping coplanar faces at the crown.
+lathe('one-piece turned aluminium bezel',[[1.011,.095],[1.048,.095],[1.054,.096],[1.060,.099],[1.065,.104],[1.068,.111],[1.070,.120],[1.070,.143],[1.069,.150],[1.067,.156],[1.063,.162],[1.056,.168],[.975,.242],[.971,.244],[.966,.2455],[.961,.246],[.957,.2457],[.953,.2444],[.949,.2422],[.945,.2393],[.938,.233],[.931,.226],[.925,.220],[.919,.214],[.914,.208],[.909,.202],[.908,.200]],{...mats.al,bezel:1},[0,0,0],1024);
+lathe('glass gasket',[[.908,.200],[.906,.198],[.904,.194],[.902,.184],[.900,.174],[.898,.160],[.895,.143],[.893,.134]],mats.black,[0,0,0],768);
+disk('backplate',0,0,.005,.897,.06,mats.bottom);
+lathe('rim internal',[[.891,.01],[.894,.13],[.902,.18]],mats.darksteel);
+
+const py=-.52;
+// The scale plate has a genuine open semicircular notch. Its lower edge sits behind the screws.
+const dialCanvas=document.createElement('canvas');dialCanvas.width=dialCanvas.height=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE));const c=dialCanvas.getContext('2d');const S=dialCanvas.width/2,xy=(x,y)=>[S+x*S,S-y*S];c.fillStyle='#e9e9e1';c.fillRect(0,0,S*2,S*2);
+const grad=c.createLinearGradient(0,0,0,S*2);grad.addColorStop(0,'#eeeee8');grad.addColorStop(.58,'#eae9e1');grad.addColorStop(1,'#dbd9cd');c.fillStyle=grad;c.fillRect(0,0,S*2,S*2);
+const ink='#262927';
+function line(p,q,width=.004,col=ink){c.beginPath();c.moveTo(...xy(...p));c.lineTo(...xy(...q));c.lineWidth=width*S;c.lineCap='butt';c.strokeStyle=col;c.stroke()}
+const pt=(r,a)=>[r*Math.sin(rad(a)),py+r*Math.cos(rad(a))];
+function arc(r,a,b,w,col=ink){c.beginPath();for(let i=0;i<=120;i++){let p=xy(...pt(r,a+(b-a)*i/120));i?c.lineTo(...p):c.moveTo(...p)}c.lineWidth=w*S;c.strokeStyle=col;c.lineCap='butt';c.stroke()}
+function txt(s,x,y,size,rot=0,bold=false,spacing=0){let [px,yy]=xy(x,y);c.save();c.translate(px,yy);c.rotate(rad(rot));c.textAlign='center';c.textBaseline='middle';c.fillStyle=ink;c.font=(bold?'600 ':'500 ')+Math.round(size*S)+'px Arial, Helvetica, sans-serif';if(spacing&&'letterSpacing' in c)c.letterSpacing=spacing*S+'px';c.fillText(s,0,0);c.restore()}
+function tick(r,a,l,w=.008){line(pt(r,a),pt(r+l,a),w)}
+function label(s,r,a,sz=.042,bold=false){let [x,y]=pt(r,a);txt(s,x,y,sz,a*.72,bold)}
+// All visible tick positions were measured against the supplied photo and the separate unit macro.
+txt('MODULOMETER',0,.754,.045,0,true,.0028);
+const db=Array.from({length:11},(_,i)=>[-44+i*8.8,i*5]);
+const pilots=Array.from({length:6},(_,i)=>[-37+i*14.8,i*200]);
+const visits=Array.from({length:6},(_,i)=>[-44+i*17.6,i*100]);
+arc(1.015,-44,44,.014);
+for(const [a,v] of db){tick(1.015,a,.041,.009);label(String(v),1.088,a,.039,true)}
+for(let i=0;i<10;i++)tick(1.015,-39.6+i*8.8,.022,.005);
+arc(.810,-37,37,.009);
+for(const [a,v] of pilots){tick(.810,a,.030,.007);label(String(v),.862,a,.036,true)}
+for(let i=0;i<5;i++)tick(.810,-29.6+i*14.8,.017,.005);
+txt('ONLINE',0,.415,.032,0,true);txt('RESPONSE · ms',0,.195,.031,0,true);
+arc(.617,-44,44,.010);
+for(const [a,v] of visits){line(pt(.617,a),pt(.588,a),.007);label(String(v),.554,a,.033)}
+txt('VISITS / 24H',0,-.10,.030,0,true);
+txt('KUDELSKI SA',-.59,-.445,.029,0,true,.0014);txt('METER',-.63,-.487,.024,0,true,.0007);txt('MW',-.543,-.487,.026,0,true);c.strokeStyle=ink;c.lineWidth=.0019*S;let mw=xy(-.543,-.487);c.strokeRect(mw[0]-.021*S,mw[1]-.015*S,.042*S,.030*S);
+txt('NAGRA',.59,-.445,.034,0,true,.002);txt('01.04.563.0.02',.59,-.487,.024,0,true);
+const dialTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,dialTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,dialCanvas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+// Strip mesh: from bottom cutline to circular upper boundary; arch opens onto movement.
+let face=[];const R=.885,zz=.053;
+const lower=x=>{let a=Math.abs(x);if(a<.352)return -.548+.295*Math.sqrt(Math.max(0,1-(a/.352)**2)); if(a<.385)return -.548-.008*Math.sin((a-.352)/.033*Math.PI);return -.548};
+for(let i=0;i<1536;i++){let x0=-R+2*R*i/1536,x1=-R+2*R*(i+1)/1536;let top=x=>Math.sqrt(Math.max(0,R*R-x*x));let bot=x=>Math.min(top(x),Math.max(-top(x),lower(x)));let p=[x0,bot(x0),zz],q=[x1,bot(x1),zz],r=[x1,top(x1),zz],s=[x0,top(x0),zz];quad(face,p,q,r,s,[0,0,1]);quad(face,[p[0],p[1],zz-.015],[q[0],q[1],zz-.015],q,p,[0,-1,0]);}
+mesh('printed scale plate',face,mats.dial,'static',dialTex);
+
+// V4 — reconstruction from the separate original 01.04.563.0.02 macro.
+// Front-visible geometry; the depth and exact winding turns are approximate.
+// All brass/steel parts remain independent 3D meshes, no photograph mapped onto them.
+assemblyDepth=-.042;
+const zsteel={c:[.85,.85,.82],m:.90,r:.55,b:1},zinc={c:[.80,.79,.74],m:.88,r:.55,b:.65,finish:1.08},zbrass={c:[.75,.59,.30],m:.88,r:.30,b:.5},bronze={c:[.60,.32,.20],m:.92,r:.35,b:.45},magnet={c:[.115,.133,.125],m:.64,r:.42},blueSteel={c:[.41,.44,.42],m:.88,r:.35,b:.75},cream={c:[.91,.87,.75],m:.025,r:.42},green={c:[.025,.18,.10],m:.15,r:.45};
+function roundedRect(cx,cy,w,h,r,n=10){let p=[];for(let i=0;i<4;i++){let xx=cx+Math.sign(Math.cos(Math.PI/4+i*PI/2))*(w/2-r),yy=cy+Math.sign(Math.sin(Math.PI/4+i*PI/2))*(h/2-r);for(let j=0;j<=n;j++){let a=i*PI/2+(PI/2)*j/n;p.push([xx+r*Math.cos(a),yy+r*Math.sin(a)])}}return p}
+function plate(name,pts,z0,z1,mat,group='static',bevel=.004){let a=[],center=pts.reduce((s,p)=>add(s,mul(p,1/pts.length)),[0,0]);let inside=p=>{let d=sub(center,p);return add(p,mul(unit(d),Math.min(bevel,Math.hypot(...d)*.19)))};
+ for(let i=0;i<pts.length;i++){let p=pts[i],q=pts[(i+1)%pts.length],u=inside(p),v=inside(q);tri(a,[...center,z1],[...u,z1],[...v,z1],[0,0,1]);let radial=unit([p[0]+q[0]-2*center[0],p[1]+q[1]-2*center[1],0]);quad(a,[...u,z1],[...p,z1-bevel],[...q,z1-bevel],[...v,z1],unit([radial[0],radial[1],1]));quad(a,[...p,z0],[...q,z0],[...q,z1-bevel],[...p,z1-bevel],radial);}
+ return mesh(name,a,mat,group)}
+function rect(name,x,y,w,h,z0,z1,mat,group='static',b=.003){return plate(name,roundedRect(x,y,w,h,Math.min(w,h)*.08),z0,z1,mat,group,b)}
+function polyRing(name,x,y,z,ro,ri,depth,mat,steps=96,group='static'){return lathe(name,[[ri,z-depth],[ro-.003,z-depth],[ro,z-depth+.003],[ro,z-.003],[ro-.003,z],[ri+.002,z],[ri,z-.002],[ri,z-depth]],mat,[x,y,0],steps,group)}
+// Formed sheet ribbon; each station has a different depth and width. Its edges and thickness are real.
+function foldedStrip(name,stations,thick,mat,group='static'){
+ let a=[],s=[];for(let i=0;i<stations.length;i++){let p=stations[i];if(i===0||i===stations.length-1){s.push(p);continue;}let b=stations[i-1],q=stations[i+1];let A=p.map((v,k)=>v*.84+b[k]*.16),B=p.map((v,k)=>v*.84+q[k]*.16);for(let j=0;j<5;j++){let t=j/4;s.push(A.map((v,k)=>(1-t)*(1-t)*v+2*t*(1-t)*p[k]+t*t*B[k]))}}
+ let rings=s.map((p,i)=>{let b=s[Math.max(0,i-1)],f=s[Math.min(s.length-1,i+1)],d=unit(sub(f.slice(0,3),b.slice(0,3)));let w=unit(cross([0,0,1],d)),n=unit(cross(d,w));let v=p.slice(0,3),ww=p[3]/2,bb=Math.min(thick*.24,ww*.10);let F=(x,z)=>add(v,add(mul(w,x),mul(n,z)));return [F(-ww+bb,0),F(ww-bb,0),F(ww,-bb),F(ww,-thick+bb),F(ww-bb,-thick),F(-ww+bb,-thick),F(-ww,-thick+bb),F(-ww,-bb)]});
+ for(let i=0;i<rings.length-1;i++){let p=rings[i],q=rings[i+1];for(let j=0;j<8;j++)quad(a,p[j],q[j],q[(j+1)%8],p[(j+1)%8]);}
+ for(let i=1;i<7;i++){tri(a,rings[0][0],rings[0][i],rings[0][i+1]);let r=rings[rings.length-1];tri(a,r[0],r[i+1],r[i]);}
+ return mesh(name,a,mat,group)
+}
+
+function solderJoint(name,x,y,z,rx,ry,h,group='static'){let a=[];let mat={c:[.78,.78,.72],m:.95,r:.24,b:.1};const rings=9,steps=64;function f(k,i){let t=k/rings,ang=TAU*i/steps,rr=Math.sin(PI*.5*t)*(1+.085*Math.sin(3*ang+.7)+.035*Math.cos(5*ang)),zz=z+h*Math.cos(t*PI/2);return [x+rx*rr*Math.cos(ang),y+ry*rr*Math.sin(ang),zz]}for(let k=0;k<rings;k++)for(let i=0;i<steps;i++){let p=f(k,i),q=f(k+1,i),r=f(k+1,i+1),t=f(k,i+1);let n=p=>unit([(p[0]-x)/(rx*rx),(p[1]-y)/(ry*ry),(p[2]-z)/(h*h)]);for(let v of [p,q,r,p,r,t])vtx(a,v,n(v))}return mesh(name,a,mat,group)}
+// Recessed circular magnetic structure: black upper cavity and lower warm metallic yoke lip.
+// Its bronze appearance follows IMG_9753; other examples appear steel or brass.
+function sectorLathe(name,profile,mat,center,a0,a1,steps=192){let a=[],seg=[];for(let j=0;j<profile.length-1;j++){let [r,z]=profile[j],[rr,zz]=profile[j+1],dr=rr-r,dz=zz-z,d=Math.hypot(dr,dz)||1;seg.push([dz/d,-dr/d])}const avg=(p,q)=>unit([p[0]+q[0],p[1]+q[1]]);for(let j=0;j<seg.length;j++){let [r,z]=profile[j],[rr,zz]=profile[j+1],n=seg[j],n0=j&&dot(seg[j-1],n)>.68?avg(seg[j-1],n):n,n1=j+1<seg.length&&dot(seg[j+1],n)>.68?avg(n,seg[j+1]):n;for(let i=0;i<steps;i++){let p=a0+(a1-a0)*i/steps,q=a0+(a1-a0)*(i+1)/steps;let f=(r,z,t)=>add(center,[r*Math.cos(t),r*Math.sin(t),z]);let no=(t,n)=>[n[0]*Math.cos(t),n[0]*Math.sin(t),n[1]];let p0=f(r,z,p),p1=f(r,z,q),p2=f(rr,zz,q),p3=f(rr,zz,p);for(let [x,v] of [[p0,no(p,n0)],[p1,no(q,n0)],[p2,no(q,n1)],[p0,no(p,n0)],[p2,no(q,n1)],[p3,no(p,n1)]])vtx(a,x,v)}}let o=mesh(name,a,mat);o.brushCenter=center.slice(0,2);return o}
+
+disk('dark magnetic floor',0,py+.010,.069,.286,.040,magnet,'static',192);
+lathe('deep black annular yoke',[[.216,.066],[.265,.066],[.281,.073],[.288,.085],[.285,.094],[.279,.100],[.253,.100],[.240,.092],[.229,.077]],{c:[.22,.25,.23],m:.76,r:.36},[0,py+.014,0],256);
+sectorLathe('lower warm metallic lip',[[.227,.072],[.270,.071],[.282,.076],[.286,.084],[.286,.090],[.281,.100],[.274,.108],[.265,.113],[.250,.112],[.239,.106],[.232,.098],[.227,.084]],{c:[.71,.56,.45],m:.89,r:.43,b:.7},[0,py+.014,0],rad(185),rad(355),200);
+lathe('inner dark air gap',[[.209,.070],[.229,.075],[.247,.088],[.244,.099],[.232,.101],[.219,.090]],magnet,[0,py+.014,0],256);
+lathe('slightly crowned plated inner pole',[[0,.079],[.171,.079],[.184,.084],[.185,.092],[.180,.098],[.162,.102],[.101,.105],[0,.105]],{c:[.65,.65,.55],m:.83,r:.51,b:.65,finish:1.65},[0,py+.018,0],224);
+
+// Shallow rounded copper winding block on each end of the rotor.
+// In the original macro, these red rectangular ends align with the needle,
+// with a green edge to their former. Inferred rotational coupling preserved.
+for(let side of [-1,1]){
+ let cy=py+side*.151;
+ rect('coil green former '+side,0,cy, .096,.106,.105,.128,green,'moving');
+ rect('copper winding pack '+side,0,cy, .086,.096,.117,.148,bronze,'moving',.002);
+ // fine individual wire courses, geometry rather than a texture; count not a factory specification.
+ for(let j=0;j<29;j++){let y=cy-.044+j*.00314;let path=[[-.044,y,.13],[-.043,y,.144],[-.038,y,.150],[.038,y,.150],[.043,y,.144],[.044,y,.13],[-.044,y,.13]];tube('wire course '+side+' '+j,path,.00125,{c:[.57,.30,.18],m:.91,r:.30},'moving',6)}
+ rect('left insulated edge '+side,-.047,cy,.006,.104,.126,.154,green,'moving',.001);
+ rect('right insulated edge '+side,.047,cy,.006,.104,.126,.154,green,'moving',.001);
+ // Wide brass rotor/needle support lies over the copper winding.
+ foldedStrip('formed brass rotor carrier '+side,[[0,py+side*.041,.152,.025],[0,py+side*.087,.161,.033],[0,py+side*.125,.166,.039],[0,py+side*.174,.166,.041],[0,py+side*.189,.162,.035]],.008,{c:[.75,.48,.23],m:.91,r:.29},'moving');
+ // The two new photographs show a narrow tinned edge running beside the copper carrier.
+ foldedStrip('bright tinned side of rotor strip '+side,[[.016,py+side*.072,.165,.010],[.017,py+side*.114,.170,.012],[.019,py+side*.153,.171,.011],[.020,py+side*.183,.165,.009]],.004,{c:[.83,.80,.71],m:.92,r:.30},'moving');
+ let e=side*.19;
+ foldedStrip('coil end insulating liner '+side,[[-.042,py+e,.126,.008],[-.030,py+e,.149,.012],[.030,py+e,.149,.012],[.042,py+e,.126,.008]],.003,green,'moving');
+ tube('fine varnished coil end lead '+side,[[.039,py+side*.188,.149],[.044,py+side*.166,.159],[.049,py+side*.112,.159],[.034,py+side*.079,.166]],.0018,{c:[.66,.35,.15],m:.8,r:.36},'moving',10);
+}
+foldedStrip('lower tapered balance carrier',[[0,py-.169,.161,.033],[0,py-.192,.170,.043],[.005,py-.210,.174,.040],[.010,py-.225,.170,.031],[.013,py-.233,.162,.016]],.012,{c:[.70,.57,.34],m:.88,r:.29},'moving');
+solderJoint('lower carrier solder joint',.011,py-.219,.175,.021,.015,.013,'moving');
+solderJoint('second bright solder bead at tip',.018,py-.226,.174,.010,.009,.009,'moving');
+tube('short lower tinned terminal',[[.001,py-.218,.175],[.011,py-.226,.185],[.026,py-.229,.178]],.0026,mats.edge,'moving',12);
+
+// The fine visible lead is formed from a continuous smooth curve. The end
+// stations are embedded in their actual contact pads, rather than left open.
+function smoothLead(name,points,r,mat,group='static'){
+ let path=[points[0]];
+ for(let i=0;i<points.length-1;i++){
+   const a=points[Math.max(0,i-1)], b=points[i], c=points[i+1], d=points[Math.min(points.length-1,i+2)];
+   for(let j=1;j<=16;j++){let t=j/16,t2=t*t,t3=t2*t;path.push(b.map((v,k)=>.5*((2*v)+(-a[k]+c[k])*t+(2*a[k]-5*v+4*c[k]-d[k])*t2+(-a[k]+3*v-3*c[k]+d[k])*t3)));}
+ }
+ return tube(name,path,r,mat,group,20);
+}
+
+// Rounded pressed metal bridge, with broad screw seats, narrower central arms,
+// raised contact lugs and cylindrically drilled ivory eyelets.
+function roundOutline(pts,passes=2){for(let j=0;j<passes;j++){let a=[];for(let i=0;i<pts.length;i++){let u=pts[i],v=pts[(i+1)%pts.length];a.push(add(mul(u,.82),mul(v,.18)),add(mul(u,.18),mul(v,.82)))}pts=a}return pts}
+function stamped(name,pts,z0,z1,mat,group='static',round=2){pts=roundOutline(pts,round);let a=[],center=pts.reduce((s,p)=>add(s,mul(p,1/pts.length)),[0,0]);let ring=[0,.25,.55,.80,.94,1];let h=t=>z1-.004*t*t;for(let i=0;i<pts.length;i++){let p=pts[i],q=pts[(i+1)%pts.length];let f=(p,t)=>[center[0]+(p[0]-center[0])*t,center[1]+(p[1]-center[1])*t,h(t)];let n=(p,t)=>{let d=unit(sub(p,center));return unit([d[0]*t*.15,d[1]*t*.15,1])};for(let k=0;k<ring.length-1;k++){let t=ring[k],u=ring[k+1];let P=f(p,t),Q=f(q,t),R=f(q,u),S=f(p,u);for(let [v,no] of [[P,n(p,t)],[Q,n(q,t)],[R,n(q,u)],[P,n(p,t)],[R,n(q,u)],[S,n(p,u)]])vtx(a,v,no)}
+ let P=f(p,1),Q=f(q,1),d=unit(sub(add(p,q),mul(center,2)));quad(a,[p[0],p[1],z0],[q[0],q[1],z0],Q,P,[d[0],d[1],0]);}return mesh(name,a,mat,group)}
+function inclinedSleeve(name,center,axis,profile,mat,steps=96){let a=[],n=unit(axis),xx=unit(cross([0,1,0],n)),yy=cross(n,xx);for(let j=0;j<profile.length-1;j++){let [r,z]=profile[j],[rr,zz]=profile[j+1],dr=rr-r,dz=zz-z,d=Math.hypot(dr,dz)||1;for(let i=0;i<steps;i++){let p=TAU*i/steps,q=TAU*(i+1)/steps;let f=(r,z,t)=>add(center,add(mul(n,z),add(mul(xx,r*Math.cos(t)),mul(yy,r*Math.sin(t)))));let no=t=>unit(add(mul(n,-dr/d),add(mul(xx,dz/d*Math.cos(t)),mul(yy,dz/d*Math.sin(t)))));let p0=f(r,z,p),p1=f(r,z,q),p2=f(rr,zz,q),p3=f(rr,zz,p);for(let [v,w] of [[p0,no(p)],[p1,no(q)],[p2,no(q)],[p0,no(p)],[p2,no(q)],[p3,no(p)]])vtx(a,v,w)}}return mesh(name,a,mat)}
+for(let k of [-1,1]){
+ let x=k*(k<0?.248:.253),y=py+(k<0?-.004:.006);
+ stamped('pressed rounded bridge wing '+k,[[k*.069,py+.031],[k*.159,py+.048],[k*.196,py+.086],[k*.255,py+.102],[k*.290,py+.083],[k*.320,py+.043],[k*.330,py-.017],[k*.309,py-.060],[k*.268,py-.080],[k*.211,py-.069],[k*.165,py-.034],[k*.066,py-.035]],.115,.153,zinc);
+ stamped('curved bridge central arm '+k,[[k*.050,py+.033],[k*.117,py+.029],[k*.173,py+.035],[k*.206,py+.048],[k*.223,py+.013],[k*.213,py-.025],[k*.174,py-.039],[k*.117,py-.025],[k*.050,py-.026]],.145,.168,zinc);
+ // Upset edge of the pressed plate traces the actual stepped outline visible around each head.
+ foldedStrip('upper rolled edge of bridge '+k,[[k*.089,py+.042,.164,.006],[k*.151,py+.041,.165,.006],[k*.177,py+.054,.166,.006],[k*.197,py+.080,.163,.006],[k*.231,py+.096,.158,.005],[k*.272,py+.091,.155,.005],[k*.303,py+.069,.151,.005]],.005,zsteel);
+ foldedStrip('lower folded bridge ridge '+k,[[k*.088,py-.035,.163,.005],[k*.147,py-.040,.163,.006],[k*.172,py-.055,.160,.006],[k*.201,py-.071,.153,.006],[k*.245,py-.080,.150,.005],[k*.289,py-.072,.149,.005],[k*.316,py-.051,.146,.005]],.005,zsteel);
+ // Small flange protrusions are visible below the screws, esp. left.
+ foldedStrip('lower side mounting flange '+k,[[k*.285,py-.074,.132,.025],[k*.291,py-.087,.124,.022],[k*.284,py-.097,.114,.017]],.007,zinc);
+ disk('large bridge screw washer '+k,x,y,.164,.078,.016,{c:[.57,.56,.47],m:.88,r:.31});
+ screw('large bridge slotted screw '+k,x,y,.198,.073,zsteel,k<0?.48:1.04);
+ let hx=k*.216,hy=py+(k<0?.114:.139);
+ // The ivory bushing is gripped by a bent sheet-metal tongue with a return bend,
+ // not a large solid rounded arm.
+ foldedStrip('outer bent eyelet mounting strip '+k,[[k*.312,hy-.021,.122,.025],[k*.277,hy-.014,.127,.027],[k*.248,hy-.007,.141,.029],[k*.233,hy+.004,.155,.030],[k*.222,hy+.010,.155,.027]],.007,zinc);
+ foldedStrip('return fold under bushing '+k,[[k*.250,hy-.026,.126,.022],[k*.235,hy-.030,.136,.021],[k*.219,hy-.023,.153,.020],[k*.202,hy-.010,.156,.019]],.006,zsteel);
+ inclinedSleeve('ivory hollow cylindrical bushing '+k,[hx,hy,.151],[k*-.23,-.19,1],[[.015,0],[.027,0],[.030,.006],[.029,.032],[.027,.038],[.016,.039],[.0135,.035],[.0135,.003],[.015,0]],cream,128);
+ inclinedSleeve('small inner sleeve '+k,[hx,hy,.151],[k*-.23,-.19,1],[[.0095,.005],[.013,.005],[.0135,.008],[.0135,.029],[.0115,.032],[.0095,.030]],{c:[.55,.47,.30],m:.75,r:.32},96);
+}
+
+// Small three-dimensional contacts/adjusting tabs clearly visible above axis in macro.
+foldedStrip('upright stepped brass contact',[[.004,py+.052,.146,.018],[.006,py+.079,.153,.016],[.010,py+.104,.168,.014],[.014,py+.129,.181,.015],[.011,py+.149,.177,.019]],.007,zbrass);
+foldedStrip('upright silver tinned cap',[[.005,py+.141,.175,.019],[.012,py+.149,.185,.021],[.021,py+.154,.183,.017]],.006,zsteel);
+solderJoint('upright contact tinned bead',.012,py+.151,.183,.009,.007,.006);
+ disk('small dark terminal tip on contact',.023,py+.148,.189,.005,.004,{c:[.20,.19,.15],m:.70,r:.38},'static',32);
+foldedStrip('oblique folded brass contact',[[.032,py+.046,.141,.024],[.054,py+.073,.157,.021],[.078,py+.103,.169,.018],[.105,py+.136,.180,.020],[.116,py+.153,.175,.019],[.121,py+.156,.169,.014]],.008,{c:[.71,.70,.65],m:.91,r:.30});
+// Fine curved silvery contact strips over the inner disk; left one runs toward the needle root.
+foldedStrip('curved inner silver spring contact',[[-.027,py+.064,.134,.010],[-.032,py+.079,.140,.009],[-.017,py+.096,.149,.009],[.008,py+.103,.153,.008],[.033,py+.090,.151,.008],[.052,py+.068,.142,.007]],.003,zsteel);
+tube('fine silver arc over right bearing',[[.006,py+.104,.150],[.028,py+.111,.153],[.055,py+.097,.153],[.069,py+.077,.151],[.080,py+.052,.150]],.0017,mats.edge,'static',10);
+tube('short wire over upper needle support',[[-.126,py+.125,.143],[-.106,py+.111,.150],[-.079,py+.096,.153],[-.058,py+.083,.152]],.0015,zbrass,'static',10);
+disk('left tiny bridge eye',-.129,py+.044,.174,.013,.010,bronze,'static',64);
+screw('small terminal slotted pin',-.129,py+.044,.180,.008,zsteel,.90);
+// Examined against the close photograph of the loose Nagra 01.04.563.0.02
+// instrument: the bright solder spot is on a formed copper lug immediately
+// inside the left screw. One fine lead is visible below it; its return runs
+// into the obscured region beneath the carrier. Hidden attachment is inferred.
+foldedStrip('formed copper contact on left bridge',[[-.178,py+.020,.166,.022],[-.158,py+.020,.179,.033],[-.141,py+.009,.181,.036],[-.133,py-.019,.174,.031],[-.105,py-.027,.167,.022],[-.079,py-.031,.162,.014]],.006,{c:[.72,.38,.20],m:.92,r:.36});
+solderJoint('tinned spot on copper contact',-.141,py+.015,.181,.009,.007,.006);
+foldedStrip('left brass rectangular contact',[[-.134,py+.031,.177,.024],[-.115,py+.030,.184,.023],[-.096,py+.019,.181,.020]],.006,{c:[.74,.60,.28],m:.87,r:.33});
+foldedStrip('left greenish bent terminal',[[-.133,py-.032,.157,.025],[-.114,py-.020,.168,.026],[-.098,py-.012,.172,.018]],.005,{c:[.40,.48,.28],m:.78,r:.36,finish:1.3});
+// Return fold runs under the bridge, with a small soldered eye at the exposed lower edge.
+foldedStrip('copper contact lower return bend',[[-.158,py-.002,.177,.021],[-.167,py-.024,.171,.017],[-.171,py-.043,.152,.014]],.005,bronze);
+solderJoint('solder fillet at outgoing fine lead',-.171,py-.043,.152,.006,.006,.004);
+// Small insulated contact behind the rotor carrier; its precise hidden form
+// is not visible in the photograph. Keep it compact and below the visible bridge.
+rect('recessed insulating contact support',-.111,py-.105,.020,.013,.103,.112,{c:[.26,.27,.15],m:.12,r:.70},'static',.001);
+foldedStrip('recessed contact return tab',[[-.099,py-.096,.118,.008],[-.111,py-.105,.118,.011],[-.121,py-.113,.118,.010]],.003,{c:[.52,.40,.22],m:.85,r:.44});
+solderJoint('small recessed lead termination',-.121,py-.113,.118,.0048,.004,.0035);
+smoothLead('single fine copper lead below left bridge',[
+ [-.171,py-.043,.154],[-.177,py-.056,.144],[-.182,py-.078,.131],
+ [-.180,py-.096,.123],[-.170,py-.111,.119],[-.155,py-.120,.118],
+ [-.138,py-.122,.119],[-.121,py-.113,.120]
+],.00145,{c:[.64,.34,.15],m:.89,r:.37});
+
+// Central bright polygonal collar and horizontal brass screw, as on IMG_9753.
+polyRing('central copper outer seat',0,py,.190,.088,.068,.024,{c:[.73,.54,.43],m:.89,r:.45},224);
+polyRing('central rolled copper lip',0,py,.197,.084,.076,.018,{c:[.79,.61,.49],m:.89,r:.40},224);
+polyRing('fine bearing metal retaining ring',0,py,.203,.079,.074,.009,{c:[.89,.77,.65],m:.90,r:.39},224);
+// Rounded 6-flat hexagonal nut, circular hole, real chamfer rings.
+function bearingHex(name,mat){
+ let a=[],outline=[],verts=[];for(let i=0;i<6;i++){let t=rad(20)+TAU*i/6;verts.push([Math.cos(t),Math.sin(t)])}
+ for(let i=0;i<6;i++){let p=verts[i],b=verts[(i+5)%6],q=verts[(i+1)%6],A=add(mul(p,.82),mul(b,.18)),B=add(mul(p,.82),mul(q,.18));for(let j=0;j<=12;j++){let t=j/12;outline.push(add(add(mul(A,(1-t)**2),mul(p,2*t*(1-t))),mul(B,t*t)))}}
+ const rings=[[.043,.175,0],[.073,.176,1],[.077,.183,1],[.077,.196,1],[.073,.202,1],[.067,.207,1],[.047,.207,0],[.041,.203,0],[.040,.190,0],[.043,.175,0]];
+ function f(i,j){let d=outline[i%outline.length],u=unit(d),R=rings[j],xy=R[2]?d:u;return [xy[0]*R[0],py+xy[1]*R[0],R[1]]}
+ for(let j=0;j<rings.length-1;j++)for(let i=0;i<outline.length;i++){let p=f(i,j),q=f(i+1,j),r=f(i+1,j+1),t=f(i,j+1);let n=unit(cross(sub(q,p),sub(t,p)));let mid=unit([p[0],p[1]-py,0]);if(j===2||j===3){let nn=dot(n,mid);if(nn<0)n=mul(n,-1)}else if(j===4||j===5||j===6){if(n[2]<0)n=mul(n,-1)}quad(a,p,q,r,t,n)}
+ let o=mesh(name,a,mat);o.brushCenter=[0,py]
+}
+bearingHex('chamfered rounded six-flat bearing nut',{c:[.90,.89,.85],m:.75,r:.48,b:.45});
+
+polyRing('inner brass bearing collar',0,py,.205,.048,.036,.017,{c:[.68,.56,.33],m:.84,r:.36},96);
+screw('central brass bearing screw',0,py,.211,.036,{c:[.74,.61,.35],m:.89,r:.48},.07);
+assemblyDepth=0;
+
+// Two fastening screws visible on the actual dial plate.
+screw('left dial screw',-.49,-.375,.084,.050,mats.edge,.24);
+screw('right dial screw',.49,-.375,.084,.050,mats.edge,-1.05);
+// Needle is a tapered raised solid and not a painted line.
+const needlePts=[[-.007,py+.062],[.007,py+.062],[.0052,py+.35],[.0031,py+.925],[-.0031,py+.925],[-.0052,py+.35]];
+extrude('thin blackened metal pointer',needlePts,.127,.135,{c:[.065,.064,.057],m:.72,r:.26},'moving');
+foldedStrip('black needle root ferrule',[[0,py+.100,.130,.016],[0,py+.145,.134,.015],[0,py+.184,.135,.011],[0,py+.218,.134,.009]],.006,{c:[.08,.076,.062],m:.73,r:.25},'moving');
+plate('pale indicator tip',[[-.0035,py+.917],[.0035,py+.917],[.006,py+1.00],[.004,py+1.029],[0,py+1.038],[-.004,py+1.029],[-.006,py+1.00]],.129,.137,{c:[.77,.67,.40],m:.10,r:.48},'moving',.0008);
+
+
+// Convex glass shell with thick annular rim, subtle specular reflection.
+lathe('glass edge',[[.881,.194],[.893,.215],[.894,.233],[.885,.246]],mats.glass,[0,0,0],384,'glass',true);
+let glassProfile=[];for(let i=0;i<=36;i++){let r=.887*i/36;glassProfile.push([r,.303-.057*(r/.887)**2])}glassProfile.reverse();
+lathe('convex cover glass',glassProfile,mats.glass,[0,0,0],384,'glass',true);
+function drawMesh(o,model){let m=o.mat;gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);for(let [a,n,off] of [['aPos',3,0],['aNorm',3,12],['aUV',2,24]]){gl.enableVertexAttribArray(loc[a]);gl.vertexAttribPointer(loc[a],n,gl.FLOAT,false,32,off)}
+gl.uniformMatrix4fv(loc.uModel,false,model);gl.uniform3fv(loc.uColor,m.c);gl.uniform1f(loc.uMetal,m.m||0);gl.uniform1f(loc.uRough,m.r||0);gl.uniform1f(loc.uBrush,m.b||0);gl.uniform1f(loc.uFinish,m.finish||0);gl.uniform1f(loc.uBezel,m.bezel||0);gl.uniform2fv(loc.uBrushCenter,o.brushCenter||[0,0]);gl.uniform1f(loc.uGlass,m.g||0);gl.uniform1f(loc.uTex,o.tex?1:0);gl.uniform1f(loc.uAlpha,m.a??1);gl.bindTexture(gl.TEXTURE_2D,o.tex||texture);gl.drawArrays(gl.TRIANGLES,0,o.count)}
+function drawShadows(motion){if(!shadowOK)return;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFBO);gl.viewport(0,0,shadowN,shadowN);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(shadowProg);gl.uniformMatrix4fv(sv,false,lightVP);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.3,1.0);gl.disable(gl.BLEND);gl.depthMask(true);gl.enableVertexAttribArray(sa);for(let o of meshes){if(o.group==='glass')continue;gl.bindBuffer(gl.ARRAY_BUFFER,o.buf);gl.vertexAttribPointer(sa,3,gl.FLOAT,false,32,0);gl.uniformMatrix4fv(sm,false,o.group==='moving'?motion:staticModel);gl.drawArrays(gl.TRIANGLES,0,o.count)}gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(prog);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadowTex);gl.activeTexture(gl.TEXTURE0);gl.clearColor(0,0,0,0);gl.viewport(0,0,canvas.width,canvas.height);}
+let yaw=0,pitch=0,zoom=1,focusY=0,goalYaw=0,goalPitch=0,goalZoom=1,goalFocus=0,glassOn=true,drag=null,mode='demo',target=.20,position=.02,velocity=0,last=performance.now(),lastDraw=0,lastRead=0,frameCount=0;
+let selectedMode='pilot';
+const reading=document.getElementById('reading'),status=document.getElementById('dataStatus'),valueLabel=document.getElementById('valueLabel'),selector=document.getElementById('selector');
+const scales={db:db,pilot:pilots,alc:visits};
+const values={db:null,pilot:null,alc:null};
+const modes={db:['Visitors online',-48],pilot:['Response time',0],alc:['Visits / 24h',48]};
+let rafId=0,dirty=true;
+mode='live';
+function scheduleDraw(){if(!rafId&&!document.hidden)rafId=requestAnimationFrame(render)}
+function invalidate(){if(!rafId)last=performance.now();dirty=true;scheduleDraw()}
+function update(){const v=values[selectedMode],points=scales[selectedMode],max=points.at(-1)[1];
+ const valid=Number.isFinite(v)&&v>=0;const f=valid?Math.min(v/max,1):0;
+ target=(49+points[0][0]+f*(points.at(-1)[0]-points[0][0]))/95;
+ reading.value=valid?Math.round(v)+(selectedMode==='pilot'?' ms':''):'—';
+ status.textContent=valid?(v>max?'Above scale range':'Measured request → first byte'):(selectedMode==='pilot'?'Unavailable for this page':'Statistics not connected');
+ valueLabel.textContent=modes[selectedMode][0];selector.style.setProperty('--selector-angle',modes[selectedMode][1]+'deg');
+ for(const b of selector.querySelectorAll('[data-meter-mode]'))b.setAttribute('aria-pressed',String(b.dataset.meterMode===selectedMode));
+ invalidate();
+}
+for(const button of selector.querySelectorAll('[data-meter-mode]'))button.addEventListener('click',()=>{selectedMode=button.dataset.meterMode;update()});
+const parentResponse=new URLSearchParams(location.search).get('response');
+if(window.parent!==window&&parentResponse!==null&&/^\d+$/.test(parentResponse)&&Number.isSafeInteger(Number(parentResponse))&&Number(parentResponse)>=0)values.pilot=Number(parentResponse);
+else if(window.parent===window&&/^https?:$/.test(location.protocol)){const nav=performance.getEntriesByType('navigation')[0];if(nav&&nav.requestStart>0&&nav.responseStart>=nav.requestStart)values.pilot=nav.responseStart-nav.requestStart}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window){e.preventDefault();window.parent.postMessage('lmo-nagra-close',location.origin==='null'?'*':location.origin)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();invalidate()}});
+update();
+const orbitYawLimit=rad(82),orbitPitchLimit=rad(63);
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let cameraVel=[0,0,0,0],orbitMomentum=[0,0],lastRotate=0,pinchDistance=0;
+const pointers=new Map();
+function cameraPreset(y,p,z,f){goalYaw=y;goalPitch=p;goalZoom=z;goalFocus=f;cameraVel=[0,0,0,0];orbitMomentum=[0,0];invalidate()}
+document.getElementById('front').onclick=()=>cameraPreset(0,0,1,0);
+document.getElementById('mechanism').onclick=()=>cameraPreset(0,0,2.8,py+.01);
+document.getElementById('photoAngle').onclick=()=>cameraPreset(-.44,.50,2.55,py+.01);
+document.getElementById('glass').onclick=e=>{glassOn=!glassOn;e.target.setAttribute('aria-pressed',String(glassOn));e.target.textContent='Glass: '+(glassOn?'on':'off');invalidate()};
+function pinchSpan(){let [a,b]=Array.from(pointers.values());return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(pointers.size>=2)return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,at:performance.now()});
+ orbitMomentum=[0,0];lastRotate=0;pinchDistance=pinchSpan();
+ try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+ e.preventDefault();invalidate();
+});
+canvas.addEventListener('pointermove',e=>{
+ const p=pointers.get(e.pointerId);if(!p)return;
+ const now=performance.now(),dx=e.clientX-p.x,dy=e.clientY-p.y,elapsed=Math.max(8,now-p.at);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,at:now});
+ if(pointers.size===2){
+   const current=pinchSpan();if(pinchDistance>1&&current>1)goalZoom=clamp(goalZoom*current/pinchDistance,.7,3.8);
+   pinchDistance=current;orbitMomentum=[0,0];lastRotate=0;
+ }else{
+   const sensitivity=2.9/Math.max(240,Math.min(canvas.clientWidth,canvas.clientHeight));
+   const previousYaw=goalYaw,previousPitch=goalPitch;
+   goalYaw=clamp(goalYaw+dx*sensitivity,-orbitYawLimit,orbitYawLimit);
+   goalPitch=clamp(goalPitch-dy*sensitivity,-orbitPitchLimit,orbitPitchLimit);
+   orbitMomentum=[orbitMomentum[0]*.45+.55*(goalYaw-previousYaw)*1000/elapsed,orbitMomentum[1]*.45+.55*(goalPitch-previousPitch)*1000/elapsed];
+   lastRotate=now;
+ }
+ e.preventDefault();invalidate();
+});
+function endPointer(e){
+ if(!pointers.has(e.pointerId))return;
+ const single=pointers.size===1;
+ pointers.delete(e.pointerId);pinchDistance=pinchSpan();
+ if(single&&e.type==='pointerup'&&!reduceMotion.matches&&performance.now()-lastRotate<90){
+   goalYaw=clamp(goalYaw+clamp(orbitMomentum[0]*.075,-.18,.18),-orbitYawLimit,orbitYawLimit);
+   goalPitch=clamp(goalPitch+clamp(orbitMomentum[1]*.075,-.18,.18),-orbitPitchLimit,orbitPitchLimit);
+ }
+ orbitMomentum=[0,0];lastRotate=0;invalidate();
+}
+for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,endPointer);
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1);
+ goalZoom=clamp(goalZoom*Math.exp(-clamp(delta,-600,600)*.0011),.7,3.8);invalidate();
+},{passive:false});
+canvas.addEventListener('dblclick',()=>document.getElementById('front').click());
+function smoothCamera(value,velocity,target,dt,speed){
+ if(reduceMotion.matches)return [target,0];
+ const a=value-target,b=velocity+speed*a,d=Math.exp(-speed*dt);
+ return [target+(a+b*dt)*d,(velocity-speed*b*dt)*d];
+}
+// Prevent the virtual camera passing through the housing at extreme close-up angles.
+function cameraDistance(direction,focus,z){
+ const a=direction[0]*direction[0]+direction[1]*direction[1],b=2*focus*direction[1],c=focus*focus-1.11*1.11;
+ const side=a>1e-8?(-b+Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a):Infinity;
+ const front=direction[2]>1e-8?.34/direction[2]:Infinity;
+ return Math.max(4.85/z,Math.min(side,front)+.15);
+}
+let shadowAngle=null,shadowPasses=0,lastCameraMotion=false;
+const staticModel=ident();
+function resize(cameraMoving){
+ const area=Math.max(1,canvas.clientWidth*canvas.clientHeight),native=Math.max(1,devicePixelRatio||1);
+ const dpr=Math.min(cameraMoving?1.8:3.0,native*(cameraMoving?1:1.35),Math.sqrt((cameraMoving?1900000:5200000)/area));
+ let w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);
+}
+function render(now){rafId=0;if(document.hidden)return;let dt=clamp((now-last)/1000,0,.5);last=now;
+ const before=[position,yaw,pitch,zoom,focusY];
+ // Original damped moving-coil dynamics and camera interpolation.
+ // Exact damped-spring solution: same mass/spring coefficients, independent of GPU frame rate.
+ const damping=18.1/2,omega=Math.sqrt(185-damping*damping),A=position-target,B=(velocity+damping*A)/omega;
+ const decay=Math.exp(-damping*dt),cs=Math.cos(omega*dt),sn=Math.sin(omega*dt);
+ position=target+decay*(A*cs+B*sn);velocity=decay*((omega*B-damping*A)*cs+(-omega*A-damping*B)*sn);
+ if(position<0||position>1){position=clamp(position,0,1);velocity=0}
+ const cameraSpeed=pointers.size?22:14;
+ const from=[yaw,pitch,zoom,focusY],goals=[goalYaw,goalPitch,goalZoom,goalFocus];
+ const next=from.map((value,i)=>smoothCamera(value,cameraVel[i],goals[i],dt,cameraSpeed));
+ cameraVel=next.map(v=>v[1]);
+ [yaw,pitch,zoom,focusY]=next.map(v=>v[0]);
+ yaw=clamp(yaw,-orbitYawLimit,orbitYawLimit);pitch=clamp(pitch,-orbitPitchLimit,orbitPitchLimit);zoom=clamp(zoom,.7,3.8);
+ const cameraMoving=[yaw,pitch,zoom,focusY].some((v,i)=>Math.abs(v-goals[i])>.00015||Math.abs(cameraVel[i])>.001);
+ const needleMoving=Math.abs(target-position)>.00015||Math.abs(velocity)>.001;
+ if(!cameraMoving){yaw=goalYaw;pitch=goalPitch;zoom=goalZoom;focusY=goalFocus;cameraVel=[0,0,0,0]}
+ if(!needleMoving){position=target;velocity=0}
+ if([position,yaw,pitch,zoom,focusY].some((v,i)=>v!==before[i])||cameraMoving!==lastCameraMotion)dirty=true;
+ if(dirty&&now-lastDraw>=15){dirty=false;lastDraw=now;lastCameraMotion=cameraMoving;resize(cameraMoving);
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   const target0=[0,focusY,0],direction=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
+   const distance=cameraDistance(direction,focusY,zoom),eye=add(target0,mul(direction,distance));
+   // Tight depth range, scaled with camera distance, for precise close-up edges.
+   const near=Math.max(.045,distance-1.6),far=distance+2.0;
+   const vp=mm(persp(rad(31),canvas.width/canvas.height,near,far),look(eye,target0));
+   const a=rad(49-95*position),motion=mm(mm(tr(0,py,0),rz(a)),tr(0,-py,0));
+   // Lighting is fixed to the instrument; orbiting the camera cannot change its shadow map.
+   if(shadowOK&&(shadowAngle===null||Math.abs(a-shadowAngle)>rad(.025)||(!needleMoving&&a!==shadowAngle))){
+     drawShadows(motion);shadowAngle=a;shadowPasses++;
+   }
+   gl.uniformMatrix4fv(loc.uVP,false,vp);gl.uniform3fv(loc.uEye,eye);gl.uniform1f(loc.uNeedleAngle,a);
+   gl.disable(gl.BLEND);gl.depthMask(true);
+   for(const o of meshes)if(o.group!=='glass')drawMesh(o,o.group==='moving'?motion:staticModel);
+   if(glassOn){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const o of meshes)if(o.group==='glass')drawMesh(o,staticModel);gl.depthMask(true);gl.disable(gl.BLEND)}
+   frameCount++;
+ }
+ if(cameraMoving||needleMoving||dirty)scheduleDraw()
+}
+window.addEventListener('resize',invalidate);if('ResizeObserver' in window)new ResizeObserver(invalidate).observe(canvas);
+window.__meter={get state(){return {position,target,yaw,pitch,zoom,glassOn,mode,frameCount,triangles:totalTriangles,meshes:meshes.length,shadowMap:shadowOK,shadowPasses}},gl};
+invalidate();
+})();
+</script>
+<!-- V6 - rounded hex bearing, beveled screw slots, curved sheet-metal geometry, linear-light studio reflections. Also uses supplied Screenshot 1(2).webp and Screenshot 2(2).webp; visible micro-details reconstructed from the macro; contact depths, material finishes and routing behind other parts approximate. Reference: user's IMG_9753.webp and IMG_9729.webp; further matching part photos https://i.ebayimg.com/images/g/cnAAAOSw5upknADr/s-l1600.jpg and https://www.ebay.com/itm/186362078365 ; Nagra original meter 01.04.563.0.02, photos at https://www.ebay.ch/itm/128264700683 ; macro https://i.ebayimg.com/images/g/RAAAAeSwM1hrKmN7/s-l1600.webp ; dial https://i.ebayimg.com/images/g/RWsAAeSwepNrKmN7/s-l1600.webp ; OEM Nagra 4.2 Instruction Manual and service manual A3. Geometry recreated, no original photo used as texture. Unseen depth/coil winding count and exact motion approximated. -->
+</body></html>
