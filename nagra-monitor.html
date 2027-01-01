@@ -302,16 +302,41 @@ for(let k of [-1,1]){
  inclinedSleeve('small inner sleeve '+k,[hx,hy,.151],[k*-.23,-.19,1],[[.0095,.005],[.013,.005],[.0135,.008],[.0135,.029],[.0115,.032],[.0095,.030]],{c:[.55,.47,.30],m:.75,r:.32},96);
 }
 
-// Small three-dimensional contacts/adjusting tabs clearly visible above axis in macro.
-foldedStrip('upright stepped brass contact',[[.004,py+.052,.146,.018],[.006,py+.079,.153,.016],[.010,py+.104,.168,.014],[.014,py+.129,.181,.015],[.011,py+.149,.177,.019]],.007,zbrass);
-foldedStrip('upright silver tinned cap',[[.005,py+.141,.175,.019],[.012,py+.149,.185,.021],[.021,py+.154,.183,.017]],.006,zsteel);
-solderJoint('upright contact tinned bead',.012,py+.151,.183,.009,.007,.006);
- disk('small dark terminal tip on contact',.023,py+.148,.189,.005,.004,{c:[.20,.19,.15],m:.70,r:.38},'static',32);
-foldedStrip('oblique folded brass contact',[[.032,py+.046,.141,.024],[.054,py+.073,.157,.021],[.078,py+.103,.169,.018],[.105,py+.136,.180,.020],[.116,py+.153,.175,.019],[.121,py+.156,.169,.014]],.008,{c:[.71,.70,.65],m:.91,r:.30});
-// Fine curved silvery contact strips over the inner disk; left one runs toward the needle root.
-foldedStrip('curved inner silver spring contact',[[-.027,py+.064,.134,.010],[-.032,py+.079,.140,.009],[-.017,py+.096,.149,.009],[.008,py+.103,.153,.008],[.033,py+.090,.151,.008],[.052,py+.068,.142,.007]],.003,zsteel);
-tube('fine silver arc over right bearing',[[.006,py+.104,.150],[.028,py+.111,.153],[.055,py+.097,.153],[.069,py+.077,.151],[.080,py+.052,.150]],.0017,mats.edge,'static',10);
-tube('short wire over upper needle support',[[-.126,py+.125,.143],[-.106,py+.111,.150],[-.079,py+.096,.153],[-.058,py+.083,.152]],.0015,zbrass,'static',10);
+// The macro of the loose Nagra 01.04.563.0.02 shows a slim upright
+// brass tongue with a tinned end and a fine curved metal strand continuing
+// behind the oblique arm. The concealed inner attachment is reconstructed;
+// this is not a factory movement drawing.
+foldedStrip('formed upper brass tongue seated under bearing',[
+ [.004,py+.055,.169,.020],[.005,py+.074,.167,.018],
+ [.008,py+.103,.169,.015],[.011,py+.129,.181,.014],
+ [.010,py+.151,.183,.016]
+],.006,zbrass);
+foldedStrip('thin tinned end of upper tongue',[
+ [.009,py+.140,.183,.013],[.010,py+.148,.186,.017],
+ [.012,py+.154,.184,.015]
+],.003,zsteel);
+solderJoint('small solder fillet at spring outer anchor',.012,py+.150,.185,.007,.0055,.0045);
+// The fine arc is continuous: outer end embedded in the fillet, inner
+// end entering the concealed concentric spring collet beneath the bearing.
+polyRing('concealed rotating spring collet',0,py,.162,.065,.044,.010,zbrass,128,'moving');
+smoothLead('continuous fine upper spring strand',[
+ [.013,py+.150,.187],[.032,py+.148,.183],[.054,py+.140,.176],
+ [.075,py+.126,.168],[.092,py+.109,.157],[.103,py+.089,.151],
+ [.103,py+.065,.148],[.094,py+.043,.150],[.080,py+.028,.154],
+ [.060,py+.018,.158]
+],.00115,{c:[.72,.69,.52],m:.83,r:.38});
+foldedStrip('oblique folded brass contact',[
+ [.032,py+.046,.167,.024],[.054,py+.073,.158,.021],
+ [.078,py+.103,.169,.018],[.105,py+.136,.180,.020],
+ [.116,py+.153,.175,.019],[.121,py+.156,.169,.014]
+],.008,{c:[.71,.70,.65],m:.91,r:.30});
+// Short formed metallic keeper glimpsed beside the needle root. Both
+// ends are seated underneath the bearing collar, not floating over the pole.
+foldedStrip('seated inner silver keeper',[
+ [-.038,py+.057,.168,.010],[-.045,py+.080,.153,.012],
+ [-.030,py+.094,.148,.014],[-.006,py+.088,.152,.013],
+ [.008,py+.075,.168,.010]
+],.003,zsteel);
 disk('left tiny bridge eye',-.129,py+.044,.174,.013,.010,bronze,'static',64);
 screw('small terminal slotted pin',-.129,py+.044,.180,.008,zsteel,.90);
 // Examined against the close photograph of the loose Nagra 01.04.563.0.02
